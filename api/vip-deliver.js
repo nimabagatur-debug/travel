@@ -1,0 +1,44 @@
+// POST /api/vip-deliver — the page calls this as soon as the payment goes through.
+// We check QPay, email the plan to the address given before payment, and tell you on Telegram.
+// Optional email sending with Resend: set RESEND_API_KEY and MAIL_FROM (e.g. "Amaraya <plans@yourdomain.mn>").
+import { qpay, telegram, clean, PACKAGES } from './_lib.js';
+
+const escHtml = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
+  const b = req.body || {};
+  const pkg = b.pkg === 'support' ? 'support' : 'vip', phone = clean(b.phone, 20);
+  const extras = clean(b.extras, 400);
+  const email = clean(b.email, 120), tg = clean(b.tg, 60), orderId = clean(b.orderId, 40), invoiceId = clean(b.invoiceId, 80);
+  const plan = String(b.plan ?? '').slice(0, 12000);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !/^[\w-]{6,80}$/.test(invoiceId)) return res.status(400).json({ error: 'bad request' });
+
+  // Only deliver for invoices that QPay says are paid.
+  try {
+    const d = await qpay('/v2/payment/check', { body: { object_type: 'INVOICE', object_id: invoiceId, offset: { page_number: 1, page_limit: 100 } } });
+    if (!(d.rows || []).some(r => r.payment_status === 'PAID')) return res.status(402).json({ error: 'not paid' });
+  } catch (e) {
+    console.error(e);
+    return res.status(502).json({ error: 'check failed' });
+  }
+
+  let emailed = false;
+  if (process.env.RESEND_API_KEY && process.env.MAIL_FROM) {
+    try {
+      const r = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          from: process.env.MAIL_FROM, to: [email], subject: `Your Amaraya VIP plan (${orderId})`,
+          text: plan, html: `<pre style="font:14px/1.6 system-ui,sans-serif;white-space:pre-wrap">${escHtml(plan)}</pre>`,
+        }),
+      });
+      emailed = r.ok;
+    } catch (e) { console.error(e); }
+  }
+  const todo = pkg === 'support' ? `\n\nTRIP PLANNER SUPPORT: call ${phone || '(no phone)'} and book their transport and hotel.` : '';
+  const xtodo = extras ? `\n\nEXTRAS: call ${phone || '(no phone)'}, confirm the price and arrange: ${extras}` : '';
+  await telegram(`Amaraya · PAID ✅ ${orderId} — ${PACKAGES[pkg].name}\nEmail: ${email}${phone ? `\nPhone: ${phone}` : ''}${tg ? `\nTelegram: ${tg}` : ''}\nEmail sent automatically: ${emailed ? 'yes' : 'NO — please send the plan below by email'}${todo}${xtodo}\n\n${plan.slice(0, 3000)}`);
+  return res.status(200).json({ ok: true, emailed });
+}

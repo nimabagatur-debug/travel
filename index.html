@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Amaraya — find your kind of journey. Build your Ulaanbaatar to Beijing trip day by day and get a step-by-step VIP plan.">
+<title>Amaraya — Find your kind of journey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, warm travel concierge for Mongolian families — clear prices, no pressure
+   IDEA: a travel journal you fill in: pick a style, then drop places into each day's page
+   PICTURE: the trip builder itself — three style cards, then day pages with time bars, and a live price card
+   COLOUR and TYPE: Amaraya soft palette (paper, slate ink, dusty peach, sage, powder blue, lavender); Lora + Nunito Sans
+   LAYOUT: nav, short route hero, builder (steps left, sticky price right), your plan, VIP, FAQ, footer */
+:root{color-scheme:light dark;
+--paper:light-dark(#fbf8f4,#1b1e24);--card:light-dark(#ffffff,#232731);--ink:light-dark(#3a4656,#e9e6e1);--muted:light-dark(#76818f,#a9aeb8);
+--accent:light-dark(#d98c7a,#e9a898);--accent2:light-dark(#c4725f,#f0b7a8);--line:light-dark(#ebe4dc,#343946);
+--sage:light-dark(#e3eee6,#26332d);--blue:light-dark(#e2edf6,#232f3c);--lav:light-dark(#ece7f6,#2d2a3a);--peach:light-dark(#fbe9e1,#3a2b28);--butter:light-dark(#f8f0d8,#353122);
+--serif:Lora,Georgia,serif;--sans:"Nunito Sans",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+h1,h2,h3,p{margin:0}a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
+.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:800;color:var(--accent2);display:block;margin-bottom:10px}
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,3.6vw,40px);letter-spacing:-.8px;line-height:1.15}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:10px 22px;border-radius:99px;border:1px solid transparent;background:var(--ink);color:var(--paper);font-weight:800;font-size:15px;cursor:pointer;text-decoration:none}
+.btn.accent{background:var(--accent);color:#fff}.btn.accent:hover{background:var(--accent2)}
+.btn.outline{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn.small{min-height:40px;padding:6px 16px;font-size:14px}
+.btn:disabled{opacity:.6;cursor:wait}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+/* nav + hero */
+.nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{font-family:var(--serif);font-size:30px;font-weight:600;letter-spacing:-1px;text-decoration:none}.logo span{color:var(--accent)}
+.navr{display:flex;align-items:center;gap:20px;font-weight:700;font-size:14px}
+.navr a{text-decoration:none}
+.lang{display:flex;border:1px solid var(--line);border-radius:99px;padding:3px}
+.lang button{border:0;background:none;font-weight:800;font-size:13px;min-height:34px;padding:0 12px;border-radius:99px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.hero{margin:0 16px;border-radius:30px;overflow:hidden;position:relative;background:linear-gradient(180deg,#f6dccf,#ebe2f2 60%,#dfeaf3);color:#3a4656}
+.hero svg{position:absolute;inset:auto 0 0 0;width:100%;height:58%}
+.hero .wrap{position:relative;padding-top:clamp(34px,5vw,60px);padding-bottom:clamp(120px,14vw,170px)}
+.hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(38px,5.6vw,66px);line-height:1.05;letter-spacing:-2px;max-width:820px;text-wrap:balance}
+.hero h1 em{color:#c4725f}
+.hero p{max-width:560px;color:#5d6876;font-size:17px;margin-top:14px}
+.routes{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.routes span{background:rgba(255,255,255,.8);border-radius:99px;padding:6px 14px;font-weight:800;font-size:14px}
+.routes span.off{background:rgba(255,255,255,.4);color:#7a8594;font-weight:700}
+
+/* builder */
+.builder{padding:44px 0 24px}
+.bgrid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:28px;align-items:start}
+.step{background:var(--card);border-radius:26px;padding:clamp(18px,2.6vw,28px);margin-bottom:20px}
+.step-h{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+.step-h b{width:30px;height:30px;border-radius:50%;background:var(--peach);color:var(--accent2);display:grid;place-items:center;font-weight:800;flex:none}
+.step-h h3{font-family:var(--serif);font-weight:500;font-size:24px}
+.basics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+label{display:block;font-size:13px;font-weight:800;color:var(--muted);margin:0 0 6px 2px}
+input,select,textarea{width:100%;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:48px;font-size:16px;font-weight:600}
+.stepper{display:flex;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;min-height:48px}
+.stepper button{width:44px;min-height:46px;border:0;background:none;color:var(--accent2);font-weight:800;font-size:22px;cursor:pointer}
+.stepper output{flex:1;text-align:center;font-weight:800;font-size:18px}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tier{position:relative;text-align:left;border:2px solid transparent;border-radius:22px;padding:18px;cursor:pointer;background:var(--paper)}
+.tier[data-t=budget]{background:var(--sage)}.tier[data-t=comfort]{background:var(--blue)}.tier[data-t=premium]{background:var(--peach)}
+.tier[aria-pressed=true]{border-color:var(--ink);box-shadow:0 10px 24px rgba(58,70,86,.12)}
+.tier .tn{font-family:var(--serif);font-size:24px;font-weight:500;display:block}
+.tier .tp{display:block;font-weight:800;font-size:15px;margin:2px 0 10px;color:var(--accent2)}
+.tier ul{margin:0;padding:0 0 0 18px;font-size:14px;color:var(--muted)}
+.tier .chk{position:absolute;top:14px;right:14px;width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:13px;font-weight:900}
+.tier[aria-pressed=true] .chk{background:var(--ink);color:var(--paper)}
+.tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.trb{text-align:left;border:1px solid var(--line);border-radius:18px;padding:14px;background:var(--paper);cursor:pointer}
+.trb[aria-pressed=true]{border:2px solid var(--ink);padding:13px}
+.trb b{display:block;font-size:16px}.trb small{display:block;color:var(--muted);font-size:13px;line-height:1.4;margin-top:2px}.trb em{display:block;font-style:normal;font-weight:800;color:var(--accent2);margin-top:6px;font-size:14px}
+.note{font-size:14px;color:var(--muted);margin-top:10px}
+.warnbox{background:var(--butter);border-radius:14px;padding:10px 14px;font-size:14px;margin-top:12px}
+.dtools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.day{border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;background:var(--paper)}
+.dh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.dh h4{margin:0;font-family:var(--serif);font-weight:500;font-size:20px}
+.dh h4 span{color:var(--accent2)}
+.dh small{font-weight:700;color:var(--muted)}
+.bar{display:flex;gap:4px;margin:10px 0}
+.bar i{flex:1;height:8px;border-radius:99px;background:var(--line)}
+.bar i.on{background:var(--accent)}.bar i.ev{max-width:60px}.bar i.ev.on{background:#9483c4}.bar i.no{background:repeating-linear-gradient(45deg,var(--line) 0 4px,transparent 4px 8px)}
+.travel{font-size:14px;font-weight:700;color:var(--muted);display:flex;gap:8px;align-items:flex-start;margin:6px 0}
+.travel:before{content:"";width:14px;height:14px;border-radius:4px;background:var(--blue);border:1px solid var(--line);flex:none;margin-top:4px}
+.chips{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.chip{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:8px 8px 8px 12px;border:1px solid var(--line)}
+.chip .sl{font-size:12px;font-weight:800;color:var(--accent2);text-transform:uppercase;letter-spacing:.8px;white-space:nowrap}
+.chip b{font-size:15px}.chip small{display:block;color:var(--muted);font-size:13px;line-height:1.35}
+.chip button{width:36px;height:36px;border-radius:50%;border:0;background:var(--paper);cursor:pointer;font-size:18px;color:var(--muted)}
+.chip button:hover{color:var(--accent2)}
+.add select{border-style:dashed;color:var(--muted);font-weight:700}
+.dw{font-size:13px;font-weight:700;color:#b0603f;margin-top:6px}
+.empty-day{font-size:14px;color:var(--muted)}
+
+/* price card */
+.price{position:sticky;top:16px;background:var(--card);border-radius:26px;padding:22px;box-shadow:0 18px 40px light-dark(rgba(58,70,86,.08),rgba(0,0,0,.25))}
+.price .tot{font-family:var(--serif);font-size:38px;line-height:1.1;color:var(--accent2)}
+.price .pp{font-weight:700;color:var(--muted);margin-bottom:14px}
+.price table{width:100%;border-collapse:collapse;font-size:14px}
+.price td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.price td:last-child{text-align:right;font-weight:800;white-space:nowrap;padding-left:10px}
+.price .btn{width:100%;margin-top:14px}
+.price .fine{font-size:12px;color:var(--muted);margin-top:10px}
+.mbar{display:none}
+
+/* plan output */
+.plan{background:var(--card);padding:56px 0}
+.plan-top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.pmeta{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 26px}
+.pmeta span{background:var(--paper);border-radius:99px;padding:5px 14px;font-weight:700;font-size:14px}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.9fr);gap:28px;align-items:start}
+.pday{display:grid;grid-template-columns:70px minmax(0,1fr);gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.pday .n{font-family:var(--serif);font-size:34px;color:var(--accent);line-height:1}
+.pday .n small{display:block;font:700 12px var(--sans);color:var(--muted);margin-top:6px;text-transform:uppercase;letter-spacing:1px}
+.pday ul{list-style:none;margin:0;padding:0}
+.pday li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;padding:4px 0;font-size:15px}
+.pday li span:first-child{font-weight:800;color:var(--accent2);font-size:13px;text-transform:uppercase;letter-spacing:.6px;padding-top:2px}
+.pday li.tv span:last-child{color:var(--muted)}
+.side .box{background:var(--paper);border-radius:22px;padding:20px;margin-bottom:16px}
+.side h3{font-family:var(--serif);font-weight:500;font-size:21px;margin-bottom:8px}
+.side ul{margin:0;padding-left:18px;font-size:15px}.side li{margin-bottom:6px}
+.side table{width:100%;border-collapse:collapse;font-size:15px}
+.side td{padding:7px 0;border-bottom:1px solid var(--line)}.side td:last-child{text-align:right;font-weight:800;white-space:nowrap}
+.side tr.t td{border:0;font-family:var(--serif);font-size:20px;padding-top:12px}
+.upsell{margin-top:30px;background:var(--peach);border-radius:28px;padding:clamp(22px,3.5vw,34px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:center}
+.upsell h3{font-family:var(--serif);font-weight:500;font-size:clamp(23px,2.6vw,30px);margin-bottom:6px}
+.upsell p{color:var(--muted)}
+.upsell .pr{text-align:right}.upsell .pr b{display:block;font-family:var(--serif);font-size:32px;font-weight:500;color:var(--accent2);white-space:nowrap}
+.upsell .pr small{display:block;color:var(--muted);font-weight:700;margin-bottom:10px}
+
+/* vip + faq + footer */
+.section{padding:64px 0}
+.vip-sec{background:var(--peach)}
+.vgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:26px;align-items:start;margin-top:24px}
+table.cmp{width:100%;border-collapse:collapse;background:var(--card);border-radius:22px;overflow:hidden}
+.cmp th,.cmp td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+.cmp thead th{font-size:12px;text-transform:uppercase;letter-spacing:1.3px;color:var(--muted)}
+.cmp td:nth-child(3),.cmp th:nth-child(3){background:light-dark(#fff8f4,#2c2626);font-weight:700}
+.cmp tr:last-child td{border-bottom:0}.cmp .no{color:var(--muted)}
+.fees{background:var(--card);border-radius:22px;padding:22px}
+.fees div{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.fees div:last-of-type{border-bottom:0}.fees b{font-family:var(--serif);font-size:22px;font-weight:500;color:var(--accent2);white-space:nowrap}
+.fees .btn{width:100%;margin-top:10px}.fees .pk{display:grid;grid-template-columns:1fr;gap:2px;padding:14px 0}.fees .pk small{display:block;color:var(--muted);font-size:13px;margin-top:2px}.fees .pk em{font-style:normal;font-family:var(--serif);font-size:22px;color:var(--accent2);white-space:nowrap}.fees .pk b{font-size:17px}
+.pkc{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;margin:0;color:var(--ink);font-size:15px}.pkc:has(input:checked){border:2px solid var(--ink);padding:11px;background:var(--card)}.pkc input{margin-top:3px;width:18px;height:18px;min-height:0;flex:none;padding:0;accent-color:var(--ink)}.pkc small{display:block;color:var(--muted);font-weight:600;margin-top:2px}.vd .ef#ef{grid-template-columns:1fr!important}.vd .ef#ef>*{grid-column:1/-1}.vd .ef#ef h2{margin-bottom:2px}
+.supnote{background:#e7f1e9;border-radius:12px;padding:12px 14px;font-weight:700;margin-bottom:12px}.fees p{font-size:13px;color:var(--muted);margin-top:10px}
+.faq{max-width:780px;margin-top:20px}
+details{border-bottom:1px solid var(--line);padding:18px 0}
+summary{cursor:pointer;font-weight:800;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}summary:after{content:"+";color:var(--accent2);font-size:22px;line-height:1}
+details[open] summary:after{content:"−"}details p{color:var(--muted);padding-top:10px}
+footer{border-top:1px solid var(--line);padding:28px 0;font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+/* dialog */
+dialog.vd{border:0;border-radius:28px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.25)}
+dialog.vd::backdrop{background:rgba(40,48,60,.45)}
+.vd .in{padding:clamp(20px,4vw,30px)}
+.vd h2{font-size:28px;margin-bottom:6px}.vd .sub2{color:var(--muted);margin-bottom:14px}
+.vd form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vd .full{grid-column:1/-1}
+.vd textarea{min-height:76px;resize:vertical}
+.tripbox{grid-column:1/-1;background:var(--blue);border-radius:16px;padding:12px 16px;font-weight:700;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tripbox b{font-family:var(--serif);font-size:20px;font-weight:500;color:var(--accent2)}
+.agree{grid-column:1/-1;display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted);font-weight:600;margin:0}
+.agree input{width:22px;height:22px;min-height:0;flex:none;margin-top:1px;accent-color:#d98c7a}
+.status{min-height:22px;font-weight:700;font-size:14px}.status.err{color:#c0574a}
+.row2{grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.qr{text-align:center}.qr img{width:min(250px,70vw);height:auto;border-radius:16px;background:#fff;padding:10px;border:1px solid var(--line)}
+.qr .amt{display:flex;justify-content:center;gap:24px;margin:14px 0;font-weight:700;flex-wrap:wrap}
+.qr .amt b{display:block;font-family:var(--serif);font-size:24px;font-weight:500;color:var(--accent2)}
+.banks{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:12px}
+.banks a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:14px;background:var(--paper);text-decoration:none;font-size:12px;font-weight:700}
+.banks img{width:36px;height:36px;border-radius:9px}
+.wait{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-weight:700;margin-top:14px}
+.wait i{width:10px;height:10px;border-radius:50%;background:var(--accent);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25;transform:scale(.7)}}
+.done{text-align:center}.done .ok{width:64px;height:64px;border-radius:50%;background:#9cc4ad;margin:0 auto 14px;display:grid;place-items:center}
+
+
+.sumrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.sumrow b{font-family:var(--serif);font-size:28px;font-weight:500}.sumrow span{font-weight:800;color:var(--muted)}
+.sumlist{list-style:none;margin:0 0 14px;padding:0}.sumlist li{padding:7px 0;border-bottom:1px solid var(--line);font-weight:700;font-size:15px}
+.vipmini{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);font-weight:700;color:var(--muted)}
+.vipmini b{font-family:var(--serif);font-size:24px;font-weight:500;color:var(--accent2)}
+.price .btn{width:100%;margin-top:10px}
+dialog.vd.wide{width:min(860px,calc(100% - 24px))}
+.test{background:var(--butter);border-radius:12px;padding:8px 12px;font-weight:800;font-size:14px;margin:0 0 12px;text-align:center}
+.tqr{width:min(230px,64vw);height:auto;border-radius:14px;border:1px solid var(--line)}
+.ef{display:grid;gap:12px}.ef .row2{justify-content:stretch}.ef .row2 .btn{width:100%}
+.vplan h2{font-size:34px}.vplan .sent{background:var(--sage);border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;margin:6px 0 16px}
+.vbox{background:var(--paper);border-radius:18px;padding:16px 18px;margin:12px 0}.vbox h3{font-family:var(--serif);font-weight:500;font-size:20px;margin-bottom:6px}.vbox ul{margin:0;padding-left:18px}.vbox li{margin-bottom:6px}
+.vday{border-top:1px solid var(--line);padding:14px 0}.vday h4{margin:0 0 8px;font-family:var(--serif);font-weight:500;font-size:20px}.vday h4 span{color:var(--accent2)}
+.vday ul{list-style:none;margin:0;padding:0}.vday>ul>li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:8px 0}
+.vday time{font-weight:800;color:var(--accent2);font-variant-numeric:tabular-nums}
+.vday small{display:block;color:var(--muted);font-size:14px}.vday small.bk{color:#b0603f;font-weight:700}
+
+.tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hmap{border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:12px}.hmap svg{display:block;width:100%;height:auto}
+.hfil{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.hfil span{margin-left:auto;font-size:13px;color:var(--muted);font-weight:700}
+.chipf{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 14px;font-weight:800;font-size:14px;cursor:pointer;min-height:38px}
+.chipf[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.hlist{display:grid;gap:10px}
+.hcard{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:14px;align-items:start;border:1px solid var(--line);border-radius:18px;padding:14px;background:var(--paper)}
+.hcard.on{border:2px solid var(--ink);padding:13px;background:var(--card)}
+.hn{width:30px;height:30px;border-radius:50%;background:#7a8594;color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}.hcard.on .hn{background:#3a4656}
+.hcard b{font-size:17px}.hcard small{display:block;color:var(--muted);font-weight:700;font-size:13px}.hcard p{font-size:14px;color:var(--muted);margin-top:4px}
+.hp{text-align:right}.hp b{display:block;font-family:var(--serif);font-size:20px;font-weight:500;color:var(--accent2);white-space:nowrap;margin-bottom:8px}
+.m-bg{fill:light-dark(#f6f2ec,#1e222a)}.m-walk{stroke:light-dark(#3a4656,#e9e6e1);stroke-width:3;stroke-dasharray:2 6;stroke-linecap:round}.m-taxi{stroke:#4a7fb0;stroke-width:4;stroke-dasharray:10 6}
+.m-st{font:700 12px var(--sans);fill:var(--ink);paint-order:stroke;stroke:light-dark(#f6f2ec,#1e222a);stroke-width:4px}
+.m-a{fill:#3a4656;stroke:#fff;stroke-width:3}.m-b{fill:#d98c7a;stroke:#fff;stroke-width:3}.m-h{fill:#7a8594;stroke:#fff;stroke-width:2}.m-pl{fill:#d98c7a;opacity:.7}.m-n{fill:#fff;font:800 11px var(--sans);pointer-events:none}
+.vleg{background:var(--paper);border-radius:16px;padding:14px 16px;border:1px solid var(--line)}
+.vlh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}.vlh b{font-size:15px}.vlh em{font-style:normal;color:var(--muted);font-weight:800;font-size:13px;margin-left:auto}
+.mtag{font-size:12px;font-weight:800;padding:2px 10px;border-radius:99px;color:#fff}.m-sub{background:#009b6b}.m-walk.mtag,.mtag.m-walk{background:#7a8594}.m-taxi.mtag,.mtag.m-taxi{background:#4a7fb0}.mtag.m-car{background:#4a7fb0}
+.vleg ol{margin:0 0 6px;padding-left:20px;font-size:15px}.vleg ol li{margin-bottom:4px}
+.vleg .alt{font-size:14px;color:var(--muted);margin:4px 0}
+.zh{background:var(--butter);border-radius:12px;padding:8px 12px;margin-top:8px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.zh small{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}.zh b{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;font-size:20px;line-height:1.35}
+.glink,.hl a{display:inline-block;margin-top:8px;font-weight:800;font-size:13px;color:var(--accent2)}.hl a{margin-right:14px;margin-top:2px}
+.rec{margin-top:16px;background:var(--card);border-radius:16px;padding:14px 16px}.rec b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent2);margin-bottom:4px}.rec p{margin:0}
+.recs{font-weight:800;color:var(--accent2);margin:0 0 10px}
+details.all{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:14px;background:var(--paper)}details.all summary{cursor:pointer;font-weight:800;font-size:16px}
+.acat{margin-top:14px}.acat h4{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 6px}.acat h4 small{font-weight:600}
+.acat ul{list-style:none;margin:0;padding:0}.acat li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.acat li b{display:block;font-size:15px}.acat li small{display:block;color:var(--muted);font-size:13px}
+.tag{font-size:12px;font-weight:800;border-radius:99px;padding:3px 9px;white-space:nowrap}.tag.fr{background:#e3f0e6;color:#2f6b3f}.tag.tk{background:#f6e7dc;color:#9a4f2a}
+.lvl{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--accent2);margin-bottom:2px}
+.hcard.other .ohf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}.hcard.other .ohf label{font-size:12px}.hcard.other .ohf select,.hcard.other .ohf input{width:100%}
+@media(max-width:720px){.hcard.other .ohf{grid-template-columns:1fr}.acat li{grid-template-columns:minmax(0,1fr) auto}.acat li .btn{grid-column:1/-1}}
+.vprev{margin:28px 0 18px;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:20px;position:relative}.vprev>p{color:var(--muted);margin:4px 0 12px}
+.vprev .vday{position:relative}.vprev ul.blurred{filter:blur(5px);user-select:none;pointer-events:none;opacity:.8;margin-top:0}
+.vprev .unlock{position:absolute;left:0;right:0;bottom:24px;display:flex;justify-content:center}.vprev .unlock .btn{box-shadow:0 8px 24px rgba(0,0,0,.15)}
+.xbox{border:1px solid var(--line);border-radius:14px;padding:10px 12px}.xbox summary{cursor:pointer;font-weight:800}.xrow{margin-top:10px}.xrow>b{display:block;font-size:14px;margin-bottom:6px}.xrow>div{display:flex;flex-wrap:wrap;gap:6px}
+.xd{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 9px;margin:0;font-size:13px;color:var(--ink);cursor:pointer}.xd:has(input:checked){border-color:var(--ink);background:var(--card)}.xd input{width:16px;height:16px;min-height:0;padding:0;margin:0;accent-color:var(--ink)}.xd small{display:block;color:var(--muted);font-weight:600;font-size:11px}
+.esim .esp{display:flex;justify-content:space-between;gap:10px;font-size:17px;margin:6px 0 10px}.esim .esp span{font-family:var(--serif);color:var(--accent2);font-size:20px}
+.ptools{display:flex;gap:8px;flex-wrap:wrap}.shareurl{width:100%;margin-top:6px;font-size:13px}
+.pcheck{margin:24px 0 0}.ckl h4{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 4px}.ckl ul{list-style:none;margin:0;padding:0}.ckl li{padding:5px 0}
+.ckl label{display:flex;gap:10px;align-items:flex-start;margin:0;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer}.ckl input{width:18px;height:18px;min-height:0;padding:0;margin-top:2px;flex:none;accent-color:var(--ink)}.ckl input:checked+span{color:var(--muted);text-decoration:line-through}
+#printArea{display:none}
+@media print{body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block!important}body.printing{background:#fff}
+ #printArea .noprint{display:none!important}#printArea .vday,#printArea .vbox{break-inside:auto}#printArea .lmap,#printArea .zh,#printArea .cbox tr,#printArea .cost,#printArea .vlh{break-inside:avoid}#printArea .lmap svg{max-height:52mm;width:auto;max-width:100%;margin:0 auto}#printArea .lmap{text-align:center;background:#fff}#printArea .vday>ul>li{padding-top:4px;padding-bottom:4px}#printArea{font-size:12px}
+ #printArea .vday h4{break-after:avoid}#printArea .vplan{max-width:none;padding:0}#printArea a{color:inherit}}
+.aibox textarea{width:100%;min-height:90px;resize:vertical;font:inherit;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--paper)}
+#aiSt.ok{background:var(--card);border-radius:12px;padding:10px 14px;margin-top:10px}#aiSt p{margin:6px 0 0}#aiSt ul{margin:4px 0 0 18px}
+.lmap{margin-top:10px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}.lmap svg{display:block;width:100%;height:auto}
+.vday>ul>li>div{min-width:0}.vv small{display:block;color:var(--muted);font-size:14px}.vv small.bk{color:#b0603f;font-weight:700}.vtv{color:var(--muted);font-weight:700}.vmeal{font-style:italic;color:var(--muted)}
+@media(max-width:720px){.hcard{grid-template-columns:30px minmax(0,1fr)}.hp{grid-column:1/-1;text-align:left;display:flex;justify-content:space-between;align-items:center}.hp b{margin:0}.tr{grid-template-columns:1fr}}
+
+.cost{display:block;margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--sage);font-size:14px}.cost b{display:block}.cost small{display:block;color:var(--muted);font-size:13px}
+.vmeal .cost,.vv .cost{font-style:normal}
+.dsub{text-align:right;font-weight:700;color:var(--muted);margin:6px 0 0}.dsub b{color:var(--ink)}
+.cbox table{width:100%;border-collapse:collapse}.cbox td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top}.cbox td:last-child{text-align:right;font-weight:800;white-space:nowrap;padding-left:12px}
+.cbox td small{display:block;color:var(--muted);font-size:13px}.cbox tr.tot td{border:0;font-family:var(--serif);font-size:22px;padding-top:12px}
+@media(max-width:980px){.bgrid{grid-template-columns:1fr}.price{position:static}.pgrid,.vgrid{grid-template-columns:1fr}
+ .mbar{display:flex;position:sticky;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:10px 16px;justify-content:space-between;align-items:center;gap:12px}
+ .mbar b{font-family:var(--serif);font-size:22px;color:var(--accent2)}.mbar small{display:block;color:var(--muted);font-weight:700;font-size:12px}}
+@media(max-width:720px){.chip{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}.chip .sl{grid-column:1/-1}.basics{grid-template-columns:repeat(2,minmax(0,1fr))}.tiers,.tr{grid-template-columns:1fr}.navr>a{display:none}.hero{margin:0 10px}.upsell{grid-template-columns:1fr}.upsell .pr{text-align:left}.vd form{grid-template-columns:1fr}.pday{grid-template-columns:1fr;gap:4px}.pday li{grid-template-columns:84px minmax(0,1fr)}}
+@media print{.nav,.builder,.vip-sec,#faq,footer,.mbar,.upsell,#copy{display:none!important}.plan{padding:0}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap nav"><a class="logo" href="#top">amaraya<span>.</span></a>
+ <div class="navr"><a href="#build" data-i="nBuild">Build your trip</a><a href="#vip" data-i="nVip">VIP plan</a><a href="#faq" data-i="nFaq">FAQ</a>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="mn" aria-pressed="false">МН</button></div></div>
+</div>
+
+<header class="hero" id="top">
+ <svg viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <circle cx="1250" cy="150" r="110" fill="#fbe3c8" opacity=".45"/><circle cx="1250" cy="150" r="70" fill="#f9d6b3"/>
+  <path d="M0 260 L160 170 L300 230 L470 120 L640 220 L780 160 L960 240 L1120 140 L1300 230 L1460 170 L1600 220 V400 H0Z" fill="#d8d0ea"/>
+  <path d="M470 120 L520 150 L500 150 L470 138 L450 150 Z" fill="#fff" opacity=".8"/>
+  <path d="M0 320 C300 280 560 320 820 300 S1300 280 1600 305 V400 H0Z" fill="#cfe2d5"/>
+  <path d="M0 360 C400 335 800 370 1200 350 S1500 355 1600 350 V400 H0Z" fill="#b9d5c3"/>
+  <path d="M760 150 C900 70 1040 60 1180 95" fill="none" stroke="#d98c7a" stroke-width="3" stroke-dasharray="3 12" stroke-linecap="round"/>
+ </svg>
+ <div class="wrap">
+  <span class="eyebrow" data-i="hEye">Amaraya · Find your kind of journey</span>
+  <h1><span data-i="h1a">Ulaanbaatar to Beijing,</span> <em data-i="h1b">your way.</em></h1>
+  <p data-i="hP"></p>
+  <div class="routes"><span>Ulaanbaatar → Beijing</span><span class="off" data-i="soon">More routes coming soon</span></div>
+ </div>
+</header>
+
+<main>
+<section class="builder" id="build"><div class="wrap bgrid">
+ <div>
+  <div class="step aibox" id="aiBox">
+   <div class="step-h"><b>✦</b><h3 data-i="aiH">Describe your trip</h3></div>
+   <p class="note" data-i="aiP"></p>
+   <textarea id="aiText" rows="3" maxlength="1200" data-ph="aiPh"></textarea>
+   <div class="row2" style="justify-content:flex-start;margin-top:10px"><button class="btn accent" type="button" id="aiGo" data-i="aiGo">Build my trip</button></div>
+   <div class="status" id="aiSt" role="status"></div>
+  </div>
+  <div class="step">
+   <div class="step-h"><b>1</b><h3 data-i="s2">How will you travel?</h3></div>
+   <div class="tr" id="trans"></div>
+   <div id="transNote"></div>
+  </div>
+  <div class="step">
+   <div class="step-h"><b>2</b><h3 data-i="s1">Trip basics</h3></div>
+   <div class="basics">
+    <div><label for="start" data-i="start">Start date</label><input type="date" id="start"></div>
+    <div><label id="daysL" data-i="days">Days</label><div class="stepper" role="group" aria-labelledby="daysL"><button type="button" data-st="days" data-d="-1" aria-label="−">−</button><output id="daysO">5</output><button type="button" data-st="days" data-d="1" aria-label="+">+</button></div></div>
+    <div><label id="adL" data-i="adults">Adults</label><div class="stepper" role="group" aria-labelledby="adL"><button type="button" data-st="adults" data-d="-1" aria-label="−">−</button><output id="adultsO">2</output><button type="button" data-st="adults" data-d="1" aria-label="+">+</button></div></div>
+    <div><label id="kdL" data-i="kids">Children (under 12)</label><div class="stepper" role="group" aria-labelledby="kdL"><button type="button" data-st="kids" data-d="-1" aria-label="−">−</button><output id="kidsO">0</output><button type="button" data-st="kids" data-d="1" aria-label="+">+</button></div></div>
+   </div>
+   <div class="rec" id="recBox" role="status"></div>
+  </div>
+  <div class="step" id="hotelsStep">
+   <div class="step-h"><b>3</b><h3 data-i="s3">Choose your hotel</h3></div>
+   <div class="warnbox" id="hotelWarn" hidden></div>
+   <div id="hotels"></div>
+  </div>
+  <div class="step">
+   <div class="step-h"><b>4</b><h3 data-i="s4">Choose what to see each day</h3></div>
+   <p class="recs" id="recShort"></p>
+   <details class="all"><summary data-i="allH">Beijing's top 30 attractions</summary><p class="note" data-i="allP"></p><div id="allList"></div></details>
+   <div class="dtools"><button class="btn small accent" type="button" id="suggest" data-i="suggest">Fill with a suggested plan</button><button class="btn small outline" type="button" id="clear" data-i="clear">Clear all days</button></div>
+   <div id="days"></div>
+  </div>
+ </div>
+ <aside class="price" id="price"></aside>
+</div></section>
+
+<section class="plan" id="plan"><div class="wrap" id="planOut"></div></section>
+
+<section class="section vip-sec" id="vip"><div class="wrap">
+ <span class="eyebrow" data-i="vEye">Amaraya VIP</span><h2 data-i="vH">Want everything arranged?</h2>
+ <p style="color:var(--muted);max-width:62ch;margin-top:10px" data-i="vP">Your free plan shows where to go. The VIP plan adds exact times, named hotels and restaurants, a step-by-step route guide with maps, and a full cost breakdown. It opens as soon as you pay.</p>
+ <div class="vgrid"><table class="cmp"><thead><tr><th></th><th data-i="vF">Free plan</th><th data-i="vV">VIP plan</th><th data-i="vS">VIP + planner</th></tr></thead><tbody id="cmpBody"></tbody></table><div class="fees" id="fees"></div></div>
+</div></section>
+
+<section class="section" id="faq"><div class="wrap"><span class="eyebrow" data-i="qEye">Before you pack</span><h2 data-i="qH">Questions</h2><div class="faq" id="faqList"></div></div></section>
+</main>
+<div class="mbar" id="mbar"></div>
+<footer><div class="wrap"><span>© 2026 Amaraya · Аялал амар.</span><span data-i="foot">Made in Ulaanbaatar. Prices are estimates; check before booking.</span></div></footer>
+<dialog class="vd" id="vd" aria-labelledby="vdTitle"><div class="in" id="vdIn"></div></dialog>
+<script>
+/* ============================================================
+   ROUTE DATA — add new routes here later (same shape as "beijing").
+   All prices are estimates. Local prices in CNY, trips from UB in MNT.
+   ============================================================ */
+const CFG={cnyMnt:543,usdMnt:3592,kidTransport:.75,kidTicket:.5,kidFood:.6};
+
+const ROUTES={
+beijing:{
+ name:{en:'Beijing',mn:'Бээжин'},from:{en:'Ulaanbaatar',mn:'Улаанбаатар'},
+ hotelPin:{lat:39.914,lon:116.409},
+ /* slots per day: M morning, A afternoon, E evening; '' = travel day */
+ transports:{
+  flight:{name:{en:'Airplane',mn:'Онгоц'},dur:{en:'About 2 hours, direct',mn:'Шууд нислэг, ойролцоогоор 2 цаг'},mntPP:1250000,
+   start:['AE'],end:['M'],
+   notes:{en:['Flight Ulaanbaatar → Beijing (≈2 h), check in','Flight Beijing → Ulaanbaatar'],mn:['Нислэг Улаанбаатар → Бээжин (≈2 цаг), буудалдаа буух','Нислэг Бээжин → Улаанбаатар']}},
+  bus:{name:{en:'Train + bus via Zamiin-Uud and Erlian',mn:'Галт тэрэг + автобус (Замын-Үүд, Эрээн)'},dur:{en:'Train to Zamiin-Uud overnight, border in the morning, Erlian bus 14:00 → Beijing ≈02:00',mn:'Замын-Үүд хүртэл шөнийн галт тэрэг, өглөө хил, Эрээнээс 14:00-ийн автобус → Бээжин ≈02:00'},mntPP:455000,
+   start:['','','AE'],end:['M','',''],
+   notes:{en:['Train 276 Ulaanbaatar 16:40 → Zamiin-Uud (arrives 07:20)','Morning: cross the border to Erlian. 14:00 bus Erlian → Beijing','Arrive in Beijing ≈02:00, sleep; rest in the morning','Afternoon: bus Beijing → Erlian (≈10–12 h)','Morning: cross the border to Zamiin-Uud. 18:05 train 275 → Ulaanbaatar','Arrive in Ulaanbaatar 09:20'],
+          mn:['276-р галт тэрэг Улаанбаатар 16:40 → Замын-Үүд (07:20-д хүрнэ)','Өглөө: хил гарч Эрээн. 14:00-ийн автобус Эрээн → Бээжин','Бээжинд ≈02:00-д хүрч унтах; өглөө амрах','Үдээс хойш: автобус Бээжин → Эрээн (≈10–12 цаг)','Өглөө: хил гарч Замын-Үүд. 18:05-ийн 275-р галт тэрэг → Улаанбаатар','Улаанбаатарт 09:20-д хүрнэ']}}
+ },
+ tiers:{
+  budget:{transport:'bus',hotelCny:250,area:{en:'Hutong hostel or budget hotel, Qianmen / Dongsi',mn:'Хутун дахь хостел эсвэл хямд буудал, Цяньмэнь / Дунсы'},
+   localPP:15,localGroup:0,airportGroup:0,airportPP:10,farPP:30,farGroup:0,foodPP:100,
+   inc:{en:['Bus via Zamiin-Uud and Erlian','Hostel or budget hotel in the hutongs','Subway and public buses','Food tips for every day'],mn:['Замын-Үүд, Эрээнээр автобус','Хутун дахь хостел, хямд буудал','Метро, нийтийн автобус','Өдөр бүрийн хоолны зөвлөмж']}},
+  comfort:{transport:'flight',hotelCny:700,area:{en:'4-star hotel near Wangfujing',mn:'Ванфүжин орчмын 4 одтой буудал'},
+   localPP:0,localGroup:160,airportGroup:260,airportPP:0,farPP:0,farGroup:700,foodPP:220,
+   inc:{en:['Direct flight, economy','4-star hotel in the centre','Taxi / DiDi and subway','Car for the Great Wall day'],mn:['Шууд нислэг, энгийн зэрэглэл','Төвийн 4 одтой буудал','Такси / DiDi, метро','Цагаан хэрэм явах машин']}},
+  premium:{transport:'flight',hotelCny:1600,area:{en:'5-star hotel, Wangfujing',mn:'Ванфүжин дахь 5 одтой буудал'},
+   localPP:0,localGroup:900,airportGroup:1000,airportPP:0,farPP:0,farGroup:0,foodPP:450,flightMnt:2500000,
+   inc:{en:['Flexible flight ticket','5-star hotel','Private car with driver every day','Good seats for shows'],mn:['Уян хатан нислэгийн тасалбар','5 одтой буудал','Өдөр бүр жолоочтой хувийн машин','Үзвэрийн сайн суудал']}}
+ },
+ /* size: daytime units (2 = full day). ev:true = evening item. closed: weekdays (0 Sun … 6 Sat). cny: adult ticket. */
+ places:[
+  {id:'tiananmen',st:"Line 1 · Tiananmen East",sm:"1-р шугам · Tiananmen East",bk:"Reserve free entry online with every passport before the visit",bm:"Орохдоо паспорт бүрээр урьдчилан үнэгүй бүртгүүлнэ",size:.5,lat:39.905,lon:116.397,cat:'history',en:'Tiananmen Square',mn:'Тяньаньмэний талбай',ne:'Free; passport reservation needed',nm:'Үнэгүй; паспортоор урьдчилж бүртгүүлнэ'},
+  {id:'forbidden',st:"Line 1 · Tiananmen East, enter at the Meridian Gate",sm:"1-р шугам · Tiananmen East, Умард хаалгаар (Meridian Gate) орно",bk:"Tickets open 7 days before at 20:00 Beijing time and sell out fast",bm:"Тасалбар 7 хоногийн өмнө Бээжингийн 20:00 цагт нээгдэж, хурдан дуусна",size:1,closed:[1],lat:39.916,lon:116.397,cat:'history',en:'Forbidden City (Palace Museum)',mn:'Гугун ордон (Хориотой хот)',ne:'Book 7 days ahead at 20:00 with passport',nm:'7 хоногийн өмнө 20:00 цагт паспортоор захиална'},
+  {id:'jingshan',st:"Walk across the road from the Forbidden City north gate",sm:"Гугуны хойд хаалганаас зам хөндлөн гараад",bk:"",bm:"",size:.5,lat:39.925,lon:116.397,cat:'park',en:'Jingshan Park viewpoint',mn:'Жиншань цэцэрлэгт хүрээлэн',ne:'Best view over the palace roofs',nm:'Ордныг дээрээс харах хамгийн сайхан цэг'},
+  {id:'beihai',st:"Line 6 · Beihai North, or walk from Jingshan West Gate",sm:"6-р шугам · Beihai North, эсвэл Жиншанийн баруун хаалганаас алхана",bk:"",bm:"",size:1,lat:39.926,lon:116.389,cat:'park',en:'Beihai Park and boats',mn:'Бэйхай цэцэрлэгт хүрээлэн, завь',ne:'Pedal boats on the lake',nm:'Нуурт дугуйт завь'},
+  {id:'templeheaven',st:"Line 5 · Tiantandongmen, Exit A",sm:"5-р шугам · Tiantandongmen, A гарц",bk:"",bm:"",size:1,lat:39.882,lon:116.407,cat:'history',en:'Temple of Heaven',mn:'Тэнгэрийн сүм (Тяньтань)',ne:'Go early: locals dance and do tai chi',nm:'Эрт оч: нутгийнхан бүжиглэж, тайчи хийдэг'},
+  {id:'summer',st:"Line 4 · Beigongmen",sm:"4-р шугам · Beigongmen",bk:"",bm:"",size:1.5,lat:39.999,lon:116.275,cat:'history',en:'Summer Palace',mn:'Зуны ордон',ne:'Large lake garden in the northwest',nm:'Баруун хойд талын том нуурт цэцэрлэг'},
+  {id:'lama',st:"Lines 2 and 5 · Yonghegong",sm:"2, 5-р шугам · Yonghegong",bk:"",bm:"",size:1,lat:39.947,lon:116.417,cat:'history',en:'Lama Temple (Yonghegong)',mn:'Юнхэгун лам сүм',ne:'Tibetan Buddhist temple',nm:'Төвд буддын сүм'},
+  {id:'mutianyu',st:"About 1.5 hours by car from the city",sm:"Хотоос машинаар ≈1.5 цаг",bk:"Buy entry and cable car tickets online a few days before",bm:"Орох болон кабелийн тэрэгний тасалбарыг хэдэн хоногийн өмнө онлайнаар авна",size:2,lat:40.432,lon:116.570,cat:'wall',far:1,en:'Great Wall: Mutianyu',mn:'Цагаан хэрэм: Мутяньюй',ne:'Cable car up, toboggan down; ≈1.5 h by car',nm:'Кабелийн тэргээр өгсөж, гулгуураар бууна; машинаар ≈1.5 цаг'},
+  {id:'badaling',st:"Train to Badaling Great Wall station, or bus 877 from Deshengmen",sm:"Галт тэргээр Badaling Great Wall буудал, эсвэл Дэшэнмэнээс 877 автобус",bk:"Buy tickets online a few days before",bm:"Тасалбарыг хэдэн хоногийн өмнө онлайнаар авна",size:2,lat:40.359,lon:116.020,cat:'wall',far:1,en:'Great Wall: Badaling',mn:'Цагаан хэрэм: Бадалин',ne:'Easy by public train or bus; busiest section',nm:'Нийтийн галт тэрэг, автобусаар хүрэхэд хялбар; хамгийн хөл хөдөлгөөнтэй'},
+  {id:'hutong',st:"Lines 6 and 8 · Nanluoguxiang",sm:"6, 8-р шугам · Nanluoguxiang",bk:"",bm:"",size:1,lat:39.937,lon:116.400,cat:'street',en:'Hutongs: Nanluoguxiang and Shichahai',mn:'Хутун: Наньлогусян, Шичахай',ne:'Old lanes, snacks, rickshaw rides',nm:'Хуучин гудамж, зууш, рикша'},
+  {id:'qianmen',st:"Lines 2 and 8 · Qianmen",sm:"2, 8-р шугам · Qianmen",bk:"",bm:"",size:1,lat:39.896,lon:116.398,cat:'street',en:'Qianmen Street and Dashilar',mn:'Цяньмэнь гудамж, Дашилар',ne:'Old shopping street and lanes',nm:'Хуучин худалдааны гудамж'},
+  {id:'nmuseum',st:"Line 1 · Tiananmen East",sm:"1-р шугам · Tiananmen East",bk:"Free, but book online with passports",bm:"Үнэгүй ч паспортоор онлайнаар захиална",size:1,closed:[1],lat:39.905,lon:116.401,cat:'museum',en:'National Museum of China',mn:'Хятадын үндэсний музей',ne:'Free with passport booking',nm:'Паспортоор захиалбал үнэгүй'},
+  {id:'science',st:"Line 8 · Olympic Park area",sm:"8-р шугам · Олимпийн паркийн орчим",bk:"",bm:"",size:1,closed:[1],lat:40.004,lon:116.392,cat:'museum',en:'China Science and Technology Museum',mn:'Шинжлэх ухаан, технологийн музей',ne:'Hands-on, great for kids',nm:'Хүүхдэд маш сонирхолтой'},
+  {id:'olympic',st:"Line 8 · Olympic Green",sm:"8-р шугам · Olympic Green",bk:"",bm:"",size:1,lat:39.992,lon:116.397,cat:'park',en:"Olympic Park and Bird's Nest",mn:'Олимпийн парк, Шувууны үүр',ne:'Stadium visit; nicest at dusk',nm:'Цэнгэлдэх; бүрэнхийд илүү гоё'},
+  {id:'zoo',st:"Line 4 · Beijing Zoo",sm:"4-р шугам · Beijing Zoo",bk:"",bm:"",size:1,lat:39.940,lon:116.338,cat:'fun',en:'Beijing Zoo and pandas',mn:'Амьтны хүрээлэн, панда',ne:'Panda house included',nm:'Пандын байр орно'},
+  {id:'universal',st:"Line 7 · Universal Resort",sm:"7-р шугам · Universal Resort",bk:"Buy park tickets online; prices change by date",bm:"Паркийн тасалбарыг онлайнаар авна; үнэ өдрөөс хамаарна",size:2,lat:39.854,lon:116.677,cat:'fun',far:1,en:'Universal Beijing Resort',mn:'Universal Beijing Resort',ne:'Full day theme park; prices change by date',nm:'Бүтэн өдрийн парк; үнэ өдрөөс хамаарна'},
+  {id:'d798',st:"Line 14 · Jiangtai, then a short taxi",sm:"14-р шугам · Jiangtai, дараа нь богино такси",bk:"",bm:"",size:1,lat:39.984,lon:116.495,cat:'street',en:'798 Art District',mn:'798 урлагийн дүүрэг',ne:'Galleries and cafés; many galleries close Mondays',nm:'Галерей, кафе; олон галерей Даваа гарагт амарна'},
+  {id:'silk',st:"Line 1 · Yong'anli",sm:"1-р шугам · Yong'anli",bk:"",bm:"",size:1,lat:39.907,lon:116.452,cat:'mall',en:'Silk Street Market',mn:'Silk Street худалдааны төв',ne:'Bargain shopping',nm:'Үнэ тохирч худалдан авалт'},
+  {id:'prince',st:"Line 6 · Beihai North, Exit B, then a 10-minute walk",sm:"6-р шугам · Beihai North, B гарц, 10 мин алхана",bk:"Book online from 20:00, 10 days before; passports needed",bm:"10 хоногийн өмнө 20:00-оос онлайнаар захиална; паспорт хэрэгтэй",size:1,closed:[1],lat:39.937,lon:116.386,cat:'history',en:"Prince Gong's Mansion",mn:'Гун вангийн ордон',ne:'Best-kept prince palace and garden',nm:'Хамгийн сайн хадгалагдсан вангийн ордон, цэцэрлэг'},
+  {id:'capitalmus',st:"Line 1 · Muxidi, Exit C1",sm:"1-р шугам · Muxidi, C1 гарц",bk:"Free, but book online with passports",bm:"Үнэгүй ч паспортоор онлайнаар захиална",size:1,closed:[1],lat:39.906,lon:116.342,cat:'museum',en:'Capital Museum',mn:'Нийслэлийн музей',ne:"Beijing's history, quieter than the National Museum",nm:'Бээжингийн түүх, Үндэсний музейгээс чимээгүй'},
+  {id:'aquarium',st:"Line 4 · Beijing Zoo (inside the zoo)",sm:"4-р шугам · Beijing Zoo (амьтны хүрээлэн дотор)",bk:"",bm:"",size:1,lat:39.944,lon:116.335,cat:'fun',en:'Beijing Aquarium',mn:'Бээжингийн аквариум',ne:'Indoor sea world and dolphin show; good in any weather',nm:'Дотор далайн ертөнц, далайн гахайн үзүүлбэр; ямар ч цаг агаарт тохиромжтой'},
+  {id:'happyvalley',st:"Line 7 · Happy Valley Scenic Area, Exit B",sm:"7-р шугам · Happy Valley Scenic Area, B гарц",bk:"Buy tickets online; some rides close in winter",bm:"Тасалбарыг онлайнаар авна; өвөл зарим тоглоом хаалттай",size:2,lat:39.867,lon:116.494,cat:'fun',en:'Beijing Happy Valley amusement park',mn:'Хаппи Вэлли зугаа цэнгэлийн парк',ne:'Roller coasters and themed lands',nm:'Галзуу хулгана, сэдэвчилсэн бүсүүд'},
+  {id:'watercube',st:"Line 8 · Olympic Sports Center",sm:"8-р шугам · Olympic Sports Center",bk:"Water park opens in summer; check dates before you go",bm:"Усан парк зун ажиллана; явахаасаа өмнө огноог шалга",size:1,months:[6,7,8],lat:39.993,lon:116.390,cat:'fun',en:'Water Cube water park',mn:'Усан куб усан парк',ne:'Indoor slides and wave pool in the Olympic Water Cube (summer)',nm:'Олимпийн Усан кубын доторх гулгуур, давалгаат усан сан (зун)'},
+  {id:'icerink',st:"Line 8 · Shichahai",sm:"8-р шугам · Shichahai",bk:"Open only when the lake is frozen, about January to mid-February",bm:"Нуур хөлдсөн үед л, ойролцоогоор 1-р сараас 2-р сарын дунд хүртэл",size:.5,months:[1,2],lat:39.939,lon:116.388,cat:'fun',en:'Shichahai lake ice rink',mn:'Шичахай нуурын мөсөн талбай',ne:'Skating and ice bikes on the frozen lake (winter)',nm:'Хөлдсөн нуур дээр гулгах, мөсөн дугуй (өвөл)'},
+  {id:'spa',st:"Taxi from your hotel",sm:"Буудлаасаа таксигаар",bk:"Pay at the door; check the hours on your ticket",bm:"Үүдэнд төлнө; цагийг тасалбар дээрээс шалга",size:1,lat:40.003,lon:116.410,cat:'relax',en:'24-hour spa and bathhouse',mn:'24 цагийн спа, халуун усны газар',ne:'Hot pools, saunas, food and rest areas, e.g. Shangmu Water World',nm:'Халуун усан сан, саун, хоол, амрах газар; жишээ нь Shangmu Water World'},
+  {id:'panjiayuan',st:"Taxi, or Line 10 · Panjiayuan",sm:"Такси, эсвэл 10-р шугам · Panjiayuan",bk:"",bm:"",size:1,lat:39.873,lon:116.457,cat:'street',en:'Panjiayuan antique market',mn:'Паньжияюань эртний эдлэлийн зах',ne:'Antiques and souvenirs; busiest on weekend mornings',nm:'Эртний эдлэл, бэлэг дурсгал; амралтын өдрийн өглөө хамгийн хөл ихтэй'},
+  {id:'sanlitun',st:"Taxi, or Line 10 · Tuanjiehu",sm:"Такси, эсвэл 10-р шугам · Tuanjiehu",bk:"",bm:"",ev:1,lat:39.934,lon:116.455,cat:'evening',en:'Sanlitun at night',mn:'Санлитунь, орой',ne:'Modern shops, restaurants and lights',nm:'Орчин үеийн дэлгүүр, ресторан, гэрэлтүүлэг'},
+  {id:'skp',st:"Line 1 · Dawanglu, then an 8-minute walk",sm:"1-р шугам · Dawanglu, 8 мин алхана",bk:"",bm:"",size:1,lat:39.9095,lon:116.4795,cat:'mall',en:'SKP Beijing',mn:'SKP Бээжин',ne:'Luxury brands and a big food hall',nm:'Тансаг брэндүүд, том хоолны танхим'},
+  {id:'apm',st:"Lines 1 and 8 · Wangfujing",sm:"1, 8-р шугам · Wangfujing",bk:"",bm:"",size:1,lat:39.914,lon:116.411,cat:'mall',en:'Wangfujing APM and Department Store',mn:'Ванфүжин APM, их дэлгүүр',ne:'Central malls on the Wangfujing walking street',nm:'Ванфүжингийн явган гудамжны төвийн худалдааны төвүүд'},
+  {id:'joycity',st:"Lines 1 and 4 · Xidan",sm:"1, 4-р шугам · Xidan",bk:"",bm:"",size:1,lat:39.911,lon:116.374,cat:'mall',en:'Xidan Joy City',mn:'Сидань Joy City',ne:'Young fashion, shoes and electronics',nm:'Залуучуудын хувцас, гутал, электрон бараа'},
+  {id:'chinaworld',st:"Line 1 · Guomao",sm:"1-р шугам · Guomao",bk:"",bm:"",size:1,lat:39.909,lon:116.459,cat:'mall',en:'China World Mall',mn:'China World худалдааны төв',ne:'Upscale mall with an ice rink, CBD',nm:'Мөсөн талбайтай дээд зэрэглэлийн худалдааны төв, CBD'},
+  {id:'pearl',st:"Line 5 · Tiantandongmen, Exit A",sm:"5-р шугам · Tiantandongmen, A гарц",bk:"",bm:"",size:1,lat:39.8855,lon:116.418,cat:'mall',en:'Hongqiao Pearl Market',mn:'Хунцяо сувдны зах',ne:'Pearls, clothes, toys and electronics; bargain hard',nm:'Сувд, хувцас, тоглоом, электрон бараа; үнэ сайн тохиролц'},
+  {id:'acro',st:"Lines 6 and 10 · Hujialou, Exit C1",sm:"6, 10-р шугам · Hujialou, C1 гарц",bk:"Buy show tickets online; check the showtime",bm:"Үзвэрийн тасалбарыг онлайнаар авч, цагийг шалгана",ev:1,lat:39.922,lon:116.462,cat:'evening',en:'Acrobatics show, Chaoyang Theatre',mn:'Акробатын үзүүлбэр, Чаоян театр',ne:'One-hour family show',nm:'Нэг цагийн гэр бүлийн үзүүлбэр'},
+  {id:'wangfujing',st:"Lines 1 and 8 · Wangfujing",sm:"1, 8-р шугам · Wangfujing",bk:"",bm:"",ev:1,lat:39.913,lon:116.411,cat:'evening',en:'Wangfujing evening walk',mn:'Ванфүжин оройн алхалт',ne:'Shopping and snack street',nm:'Дэлгүүр, зуушны гудамж'},
+  {id:'houhai',st:"Line 8 · Shichahai",sm:"8-р шугам · Shichahai",bk:"",bm:"",ev:1,lat:39.940,lon:116.383,cat:'evening',en:'Houhai lake at night',mn:'Хоухай нуур, орой',ne:'Lakeside lights and music',nm:'Нуурын эргийн гэрэл, хөгжим'}
+ ],
+ suggest:{
+  budget:['tiananmen','forbidden','jingshan','badaling','templeheaven','qianmen','hutong','houhai','wangfujing','summer','lama','zoo','olympic','silk'],
+  comfort:['tiananmen','forbidden','jingshan','mutianyu','templeheaven','qianmen','acro','hutong','beihai','summer','wangfujing','lama','olympic','houhai'],
+  kids:['tiananmen','forbidden','zoo','aquarium','templeheaven','mutianyu','science','happyvalley','watercube','icerink','acro','hutong','olympic','wangfujing','summer','universal'],
+  premium:['tiananmen','forbidden','jingshan','mutianyu','acro','templeheaven','summer','hutong','beihai','houhai','lama','olympic','wangfujing']
+ },
+ food:{
+  budget:{en:['Jianbing (savoury breakfast crepe) from street stalls','Jiaozi and baozi dumplings','Zhajiangmian, Beijing noodles with bean sauce','Snack streets near Wangfujing and in the hutongs'],mn:['Цзяньбин (гудамжны өглөөний бин)','Бууз, банш (цзяоцзы, баоцзы)','Чжажянмянь — шар буурцгийн сумстай гоймон','Ванфүжин, хутун дахь зуушны гудамжууд']},
+  comfort:{en:['Peking roast duck at a well-known duck restaurant','Hotpot for a family dinner','Dumpling houses and noodle shops','Old Beijing snacks around Qianmen'],mn:['Алдартай нугасны ресторанд Бээжин нугас','Гэр бүлээрээ хого (hotpot)','Банш, гоймонгийн газрууд','Цяньмэнь орчмын хуучин Бээжингийн зууш']},
+  premium:{en:['Peking duck at a top-rated restaurant','Imperial-style Beijing cuisine','Hotel fine dining and afternoon tea','Modern Chinese tasting menus'],mn:['Шилдэг ресторанд Бээжин нугас','Эзэн хааны үеийн Бээжин хоол','Буудлын тансаг ресторан, үдийн цай','Орчин үеийн Хятад амталгааны цэс']}
+ },
+ hotels:{
+  budget:{en:'For example Leo Hostel near Qianmen, or a budget chain hotel near a subway station',mn:'Жишээ нь Цяньмэнь орчмын Leo Hostel, эсвэл метроны ойролцоох хямд сүлжээ буудал'},
+  comfort:{en:'For example Novotel Beijing Peace in Wangfujing',mn:'Жишээ нь Ванфүжин дахь Novotel Beijing Peace'},
+  premium:{en:'For example The Peninsula Beijing or Hilton Beijing Wangfujing',mn:'Жишээ нь The Peninsula Beijing эсвэл Hilton Beijing Wangfujing'}
+ },
+ tips:{en:['Check current entry rules for Mongolian passports before booking.','The Forbidden City and the National Museum close on Mondays; Forbidden City tickets open 7 days ahead at 20:00 Beijing time.','Link your bank card to Alipay; you can also tap Visa or Mastercard at subway gates.','Use a roaming eSIM so Google, Gmail and Facebook keep working.'],
+       mn:['Захиалахаасаа өмнө Монгол паспортын нэвтрэх журмыг шалгаарай.','Гугун ордон, Үндэсний музей Даваа гарагт амарна; Гугуны тасалбар 7 хоногийн өмнө Бээжингийн 20:00 цагт нээгдэнэ.','Банкны картаа Alipay-д холбоорой; метронд Visa, Mastercard-аар шууд төлж болно.','Google, Gmail, Facebook ажиллахын тулд роуминг eSIM ашиглаарай.']}
+}
+};
+
+/* ============================================================
+   BEIJING SUBWAY (central part) — used to build VIP step-by-step routes.
+   Station coordinates are approximate.
+   ============================================================ */
+const STN={
+ dwl:[39.908,116.476,'Dawanglu','大望路'], muxidi:[39.907,116.338,'Muxidi','木樨地'], fuxingmen:[39.907,116.357,'Fuxingmen','复兴门'],xidan:[39.907,116.374,'Xidan','西单'],tamw:[39.907,116.391,"Tian'anmen West",'天安门西'],tame:[39.9075,116.401,"Tian'anmen East",'天安门东'],
+ wfj:[39.908,116.411,'Wangfujing','王府井'],dongdan:[39.908,116.418,'Dongdan','东单'],jgm:[39.908,116.435,'Jianguomen','建国门'],yal:[39.908,116.450,"Yong'anli",'永安里'],guomao:[39.909,116.461,'Guomao','国贸'],
+ xzm:[39.941,116.355,'Xizhimen','西直门'],cgz:[39.932,116.354,'Chegongzhuang','车公庄'],fcm:[39.924,116.356,'Fuchengmen','阜成门'],ccj:[39.899,116.363,'Changchunjie','长椿街'],xwm:[39.899,116.375,'Xuanwumen','宣武门'],hpm:[39.900,116.384,'Hepingmen','和平门'],
+ qm:[39.900,116.398,'Qianmen','前门'],cwm:[39.901,116.417,'Chongwenmen','崇文门'],bjz:[39.904,116.427,'Beijing Railway Station','北京站'],cym:[39.924,116.434,'Chaoyangmen','朝阳门'],dsst:[39.933,116.434,'Dongsishitiao','东四十条'],
+ dzm:[39.941,116.435,'Dongzhimen','东直门'],yhg:[39.949,116.417,'Yonghegong','雍和宫'],adm:[39.949,116.408,'Andingmen','安定门'],gldj:[39.949,116.394,'Guloudajie','鼓楼大街'],jst:[39.948,116.373,'Jishuitan','积水潭'],
+ ljht:[39.915,116.372,'Lingjing Hutong','灵境胡同'],xisi:[39.924,116.373,'Xisi','西四'],pal:[39.934,116.373,"Ping'anli",'平安里'],xjk:[39.941,116.374,'Xinjiekou','新街口'],
+ zoo:[39.938,116.339,'Beijing Zoo','动物园'],nlib:[39.943,116.325,'National Library','国家图书馆'],wgc:[39.958,116.323,'Weigongcun','魏公村'],rmdx:[39.967,116.322,'Renmin University','人民大学'],hz:[39.976,116.319,'Haidian Huangzhuang','海淀黄庄'],
+ zgc:[39.984,116.317,'Zhongguancun','中关村'],pku:[39.992,116.316,'Peking University East Gate','北京大学东门'],ymy:[40.000,116.310,'Yuanmingyuan Park','圆明园'],xiyuan:[40.000,116.290,'Xiyuan','西苑'],bgm:[40.002,116.281,'Beigongmen','北宫门'],
+ bxq:[39.940,116.417,'Beixinqiao','北新桥'],zzzl:[39.933,116.417,'Zhangzizhonglu','张自忠路'],dongsi:[39.924,116.417,'Dongsi','东四'],dsk:[39.918,116.417,'Dengshikou','灯市口'],cqk:[39.894,116.420,'Ciqikou','磁器口'],ttdm:[39.883,116.421,'Tiantandongmen','天坛东门'],
+ bhn:[39.933,116.381,'Beihai North','北海北'],nlgx:[39.934,116.403,'Nanluoguxiang','南锣鼓巷'],ddq:[39.923,116.451,'Dongdaqiao','东大桥'],hjl:[39.923,116.461,'Hujialou','呼家楼'],
+ olg:[40.003,116.393,'Olympic Green','奥林匹克公园'],otzx:[39.986,116.393,'Olympic Sports Center','奥体中心'],btc:[39.977,116.394,'Beitucheng','北土城'],ahq:[39.968,116.394,'Anhuaqiao','安华桥'],adlbj:[39.958,116.394,'Andelibeijie','安德里北街'],
+ sch:[39.941,116.394,'Shichahai','什刹海'],nam:[39.924,116.410,'National Art Museum','中国美术馆'],jyht:[39.914,116.405,'Jinyu Hutong','金鱼胡同'],wfj8:[39.909,116.405,'Wangfujing','王府井'],zsk:[39.893,116.398,'Zhushikou','珠市口']
+};
+/* lines: ordered station lists; loop:true for ring lines. wfj8 is the Line 8 platform of Wangfujing (same station as wfj). */
+const LINES={
+ 1:{c:'#c23a30',s:['muxidi','fuxingmen','xidan','tamw','tame','wfj','dongdan','jgm','yal','guomao','dwl']},
+ 2:{c:'#004b87',loop:true,s:['xzm','cgz','fcm','fuxingmen','ccj','xwm','hpm','qm','cwm','bjz','jgm','cym','dsst','dzm','yhg','adm','gldj','jst']},
+ 4:{c:'#008e9c',s:['xidan','ljht','xisi','pal','xjk','xzm','zoo','nlib','wgc','rmdx','hz','zgc','pku','ymy','xiyuan','bgm']},
+ 5:{c:'#a6217f',s:['yhg','bxq','zzzl','dongsi','dsk','dongdan','cwm','cqk','ttdm']},
+ 6:{c:'#b58500',s:['cgz','pal','bhn','nlgx','dongsi','cym','ddq','hjl']},
+ 8:{c:'#009b6b',s:['olg','otzx','btc','ahq','adlbj','gldj','sch','nlgx','nam','jyht','wfj8','qm','zsk']}
+};
+const SAME={wfj8:'wfj'}; /* platforms that are one station (free transfer) */
+
+/* where each place is, which station(s) serve it, walking minutes, Chinese name for taxi drivers */
+const PLACEX={
+ tiananmen:{zh:'天安门广场',st:[['tame',6]]},
+ forbidden:{zh:'故宫博物院（午门）',st:[['tame',15]],exit:{lat:39.9225,lon:116.397,en:'Shenwumen (north exit)',mn:'Шэньумэнь (хойд гарц)',st:[['bhn',22],['nam',20]]}},
+ jingshan:{zh:'景山公园',st:[['nam',18],['bhn',18]]},
+ beihai:{zh:'北海公园',st:[['bhn',6]]},
+ templeheaven:{zh:'天坛公园东门',st:[['ttdm',4]],exitNote:{en:'Exit A',mn:'A гарц'}},
+ summer:{zh:'颐和园北宫门',st:[['bgm',6]]},
+ lama:{zh:'雍和宫',st:[['yhg',4]]},
+ hutong:{zh:'南锣鼓巷',st:[['nlgx',2]]},
+ qianmen:{zh:'前门大街',st:[['qm',4]]},
+ nmuseum:{zh:'中国国家博物馆',st:[['tame',5]]},
+ science:{zh:'中国科学技术馆',st:[['olg',12]]},
+ olympic:{zh:'国家体育场（鸟巢）',st:[['olg',12],['otzx',12]]},
+ zoo:{zh:'北京动物园',st:[['zoo',3]]},
+ silk:{zh:'秀水街',st:[['yal',2]]},
+ acro:{zh:'朝阳剧场',st:[['hjl',3]],exitNote:{en:'Exit C1',mn:'C1 гарц'}},
+ wangfujing:{zh:'王府井步行街',st:[['wfj',4],['wfj8',4]]},
+ houhai:{zh:'后海',st:[['sch',6]]},
+ d798:{zh:'798艺术区',special:'taxi'},
+ universal:{zh:'北京环球度假区',special:'universal'},
+ mutianyu:{zh:'慕田峪长城',special:'wall'},
+ badaling:{zh:'八达岭长城',special:'badaling'},
+ prince:{zh:'恭王府',st:[['bhn',10]],exitNote:{en:'Exit B',mn:'B гарц'}},
+ capitalmus:{zh:'首都博物馆',st:[['muxidi',4]],exitNote:{en:'Exit C1',mn:'C1 гарц'}},
+ aquarium:{zh:'北京海洋馆（北京动物园内）',st:[['zoo',12]]},
+ happyvalley:{zh:'北京欢乐谷',special:'taxi'},
+ watercube:{zh:'国家游泳中心（水立方）',st:[['otzx',10],['olg',15]]},
+ icerink:{zh:'什刹海冰场',st:[['sch',8]]},
+ spa:{zh:'尚沐水世界（朝阳区安立路3号）',special:'taxi'},
+ panjiayuan:{zh:'潘家园旧货市场',special:'taxi'},
+ sanlitun:{zh:'三里屯太古里',special:'taxi'},
+ skp:{zh:'北京SKP（建国路87号）',st:[['dwl',8]]},
+ apm:{zh:'王府井apm',st:[['wfj',6],['wfj8',6]]},
+ joycity:{zh:'西单大悦城',st:[['xidan',3]]},
+ chinaworld:{zh:'国贸商城',st:[['guomao',3]]},
+ pearl:{zh:'红桥市场',st:[['ttdm',4]],exitNote:{en:'Exit A',mn:'A гарц'}}
+};
+/* eSIM for China — set enabled:true, your page link and plans (days, data, price in ₮) to show it in the VIP plan */
+const ESIM={enabled:false,url:'',plans:[/* {days:3,gb:1,mnt:15000},{days:7,gb:5,mnt:25000},{days:15,gb:10,mnt:40000} */]};
+/* HOTEL LIST — customers choose one. Prices: approximate, 1 room for 2 guests, change by date. */
+const HOTELS=[
+ {id:'pyh',name:'Peking Youth Hostel',mn:'Peking Youth Hostel',zh:'北平国际青年旅舍',addr:'东城区南锣鼓巷113-2号',area:'hutong',stars:2,mnt:230000,lat:39.9360,lon:116.4030,st:[['nlgx',4]],
+  en_n:'Courtyard hostel on Nanluoguxiang with family rooms; lively hutong area.',mn_n:'Наньлогусян дахь хашаат хостел, гэр бүлийн өрөөтэй; хөл хөдөлгөөнтэй хутун.'},
+ {id:'novotel',name:'Novotel Beijing Peace',mn:'Novotel Beijing Peace',zh:'北京诺富特和平宾馆',addr:'东城区金鱼胡同3号',area:'wangfujing',stars:4,mnt:430000,lat:39.9152,lon:116.4140,st:[['dsk',3],['jyht',8]],
+  en_n:'Reliable 4-star with a pool, next to Wangfujing shopping.',mn_n:'Усан сантай найдвартай 4 одтой буудал, Ванфүжингийн дэргэд.'},
+ {id:'hilton',name:'Hilton Beijing Wangfujing',mn:'Hilton Beijing Wangfujing',zh:'北京王府井希尔顿酒店',addr:'东城区王府井东街8号',area:'wangfujing',stars:5,mnt:610000,lat:39.9140,lon:116.4095,st:[['jyht',5],['dsk',10]],
+  en_n:'5-star with a rooftop pool; family-friendly and central.',mn_n:'Дээвэр дээрээ усан сантай 5 одтой; гэр бүлд тохиромжтой, төвд.'}
+];
+const AREAS={qianmen:{en:'Qianmen',mn:'Цяньмэнь'},hutong:{en:'Hutongs (Nanluoguxiang)',mn:'Хутун (Наньлогусян)'},wangfujing:{en:'Wangfujing',mn:'Ванфүжин'}};
+/* meals: recommendations only (never booked) */
+const MEALS={
+ lunch:{en:['Zhajiangmian (noodles with bean sauce) at a small noodle shop','Jiaozi dumplings at a local dumpling house','Baozi steamed buns and soup','A casual Beijing-cuisine restaurant'],mn:['Жижиг гоймонгийн газарт чжажянмянь','Нутгийн баншны газарт цзяоцзы','Баоцзы бууз, шөл','Бээжин хоолны энгийн ресторан']},
+ dinner:{en:['Peking roast duck at a local duck shop (famous duck restaurants cost more)','Simple hotpot for the family','Lamb skewers (chuan) and noodles','Street snacks in the hutongs'],mn:['Ойролцоох нугасны газарт Бээжин нугас (нэртэй ресторан илүү үнэтэй)','Гэр бүлээрээ хого (hotpot)','Хонины шорлог (чуань), гоймон','Хутун дахь гудамжны зууш']}
+};
+
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=ROUTES.beijing;
+
+/* ================= TEXT ================= */
+const T={
+en:{nBuild:"Build your trip",nVip:"VIP plan",nFaq:"FAQ",hEye:"Amaraya · Find your kind of journey",h1a:"Ulaanbaatar to Beijing,",h1b:"your way.",hP:"Choose how you travel, pick your hotel, then choose what to see each day. Your free plan builds itself as you go.",soon:"More routes coming soon",
+s1:"Dates and travellers",start:"Start date",days:"Days",adults:"Adults",kids:"Children (under 12)",s2:"How will you travel?",s3:"Choose your hotel",s4:"Choose what to see each day",suggest:"Fill with a suggested plan",clear:"Clear all days",
+hAll:"All areas",hSort:"Sorted by price",perNight:"≈ {p} / night",perNote:"1 room for 2 guests; prices change by date",rooms:"You'll need about {r} room(s).",choose:"Choose",chosen:"Chosen",walkSt:"{s} (Line {l}) · {m} min walk",gMap:"Google Maps",tripCom:"See on Trip.com",gOpen:"Open this route in Google Maps",
+slot:{M:"Morning",A:"Afternoon",E:"Evening"},size:{"0.5":"≈1–2 hours","1":"Half day","1.5":"Most of a day","2":"Full day",ev:"Evening"},
+add:"+ Add a place to this day",fits:"Fits this day",notfit:"Not available this day",why:{already:"already added",closed:"closed this day",time:"not enough time",ev:"evening already planned",season:"not open in this season",full:"needs a full day; this day is only a morning or an afternoon"},cats:{history:"Historic sites and palaces",wall:"Great Wall",museum:"Museums",park:"Parks and viewpoints",fun:"Fun and family",evening:"Evenings and shows",street:"Streets and markets",mall:"Shopping malls",relax:"Relax and spa"},tFree:"Free",tFreeBk:"Free · book online",tTicket:"Ticket needed",allH:"Beijing's top 35 attractions",allP:"Grouped by type. Tap Add to put a place on the first day it fits.",addAny:"Add",added:"Added",noRoom:"No free day",noFull:"No full day free",recH:"Our recommendation",recP:"{d} days by {tr}: about {s} sightseeing days in Beijing. We recommend {a}–{b} places, plus {e} evening activities.",recKids:"With children we plan a slower pace.",recShort:"Recommended: {a}–{b} places + {e} evenings · chosen: {n} places, {m} evening(s)",lvl:["Budget","Mid-range","Comfort"],oH:"Other hotel (from Trip.com)",oP:"Found a different hotel on Trip.com? Tell us its name and nearest subway station, and the VIP routes will start there.",oSearch:"Search hotels on Trip.com",oName:"Hotel name",oSt:"Nearest subway station",oStPick:"Choose…",oPrice:"≈ Price per night in ₮ (optional)",oUse:"Use this hotel",oNeed:"Please enter the hotel name and choose the nearest station.",oNear:"Near {s} station",cHotelNA:"price not given; add your booking cost",lunchIn:"eat inside the park",taxiGo:"Take a taxi or DiDi to {d} (≈{m} min). Show the driver the card below.",
+noPlaces:"Nothing planned yet. Add a place or use the suggested plan.",travelDay:"Travel day",remove:"Remove",
+far:"These places are about {k} km apart. Allow extra travel time.",fromHotel:"About {k} km from your hotel.",tooShort:"{t} needs at least {n} days. We set the trip to {n} days.",dropped:"Some places were removed because travel takes time on those days.",
+sum:"Your trip",sumPlaces:"{n} places planned",see:"See my free plan",vipBtn:"Get the VIP plan",noHotel:"No hotel chosen yet",
+planEye:"Your free plan",planH:"Your Beijing trip",copy:"Copy plan",copied:"Copied",copyFail:"Copy failed",getThere:"Getting there",stay:"Where you stay",nights:"{n} nights",food:"Food to try",foodNote:"Recommendations only: eat wherever you like.",tips:"Good to know",people:"{a} adults, {k} children",peopleA:"{a} adults",
+upEye:"Amaraya VIP",upH:"Get every route worked out for you",upP:"Step-by-step directions with maps from your hotel to every place, subway lines and exits, taxi cards in Chinese, a full timeline and booking dates.",upFor:"for {d} days",
+vEye:"Amaraya VIP",vH:"Want every route worked out?",vP:"Your free plan shows where to go. The VIP plan shows exactly how: from your hotel to every place and back, with subway lines, stations, exits, taxi cards in Chinese and a map for each journey.",vF:"Free plan",vV:"VIP plan",
+vRows:[["Day-by-day plan","Your chosen places","Timeline with leave and arrive times","Timeline with leave and arrive times"],["Getting around","","Step-by-step subway route for every journey: line, direction, stops, changes, exits","Same"],["Taxi","","Taxi time, approximate fare and a card in Chinese for the driver","Same"],["Maps","","A route map and Google Maps link for every journey","Same"],["Costs","","Every cost: transport, tickets, food, day totals","Same"],["Booking flight/train and hotel","","You book yourself; we show what and when","We book it for you"],["Food","Dishes to try","Lunch and dinner ideas near where you are","Same"]],
+vTiers:["Up to 4 days","5–7 days","8+ days"],ckH:"Before you go",ckP:"Tick things off as you get ready. Your ticks are saved on this device.",ckG:{doc:"Documents",money:"Money",phone:"Phone and apps",book:"Bookings",pack:"Packing"},ck:{entry:"Check the current entry rules for Mongolian passports with the Chinese Embassy in Ulaanbaatar.",pass:"Every traveller, children too, has a passport valid for at least 6 more months.",copies:"Save photos of all passports and bookings on your phone.",alipay:"Install Alipay, choose the international version, verify your passport and link your Visa or Mastercard. Test a small payment.",wechat:"Install WeChat as a backup; some restaurants use WeChat QR menus.",cash:"Bring some yuan in cash for small shops and emergencies.",esim:"Set up a roaming plan or eSIM before you leave; with a roaming eSIM, Google, Gmail and Facebook keep working.",esimOurs:"Buy your China eSIM (link in the VIP plan) and install it before you leave.",amap:"Install Amap (Gaode) for maps and DiDi for taxis (DiDi also works inside Alipay).",transl:"Install a translator app and download offline Chinese.",hotel:"Book your hotel and save the confirmation.",flight:"Book your flights and check the baggage rules.",train:"Buy train 276 / 275 tickets in advance; the Erlian bus ticket is bought in Erlian.",bookPl:"Book ahead: {x}.",w12:"Beijing in winter is cold and dry, often below 0 °C: warm coat, hat and gloves.",w3:"Spring: mild days and cool evenings; some days are dusty.",w6:"Summer: hot, often above 30 °C, with rain showers: sun hat, water bottle, light clothes.",w9:"Autumn is the best season; evenings get cool by November.",plug:"A universal power adapter and a power bank.",shoes:"Comfortable walking shoes: you will walk a lot every day."},shareBtn:"Share this plan",shareOk:"Link copied. Send it to your family: they can open, change and share it back.",shareFail:"Could not copy. Copy this link:",shared:"Shared plan loaded. Change anything you like, then share it back.",pdfBtn:"Download PDF",pdfTip:"In the print window, choose “Save as PDF”.",aiH:"Describe your trip",aiP:"Write it in your own words, in Mongolian or English. We fill in everything below; you can change anything afterwards.",aiPh:"e.g. 2 adults and a 7-year-old, 5 days in Beijing in January, flying, mid-range hotel near Wangfujing. The kids love animals; one day for shopping.",aiGo:"Build my trip",aiBusy:"Building your trip…",aiDone:"Done: your trip is filled in below.",aiFail:"Sorry, that didn't work. Please try again, or fill in the steps below.",aiLimit:"You've reached today's limit. Please fill in the steps below.",aiShort:"Please write a little more about your trip.",aiQ:"To make it better, tell us:",lpDone:"Here is a first plan: {x}.",lpQDates:"Which dates do you want to travel?",lpNoWall:"The Great Wall needs a full free day. Add a day or two, or choose the plane, to fit it in.",lpQPeople:"How many adults and children are going?",lpWhat:{days:"{n} days",ad:"{n} adults",kd:"{n} children",kd1:"1 child",fl:"by plane",bus:"by train + bus",mo:"in {m}",likes:"with more {c}"},prH:"Preview: your VIP plan",prP:"This is your own Day {d}, worked out from your hotel. Unlock the full plan to see every journey, map and cost.",prUnlock:"Unlock the full VIP plan",prNeed:"Choose a hotel to see a preview of your VIP plan.",xH:"Optional extras (price on request)",xP:"Our planner confirms the price and arranges it after payment.",xGuide:"Local guide",xCar:"Car with driver",xDay:"Day {n}",gMeet:"Your local guide meets you in the hotel lobby",carPick:"Your driver picks you up at the hotel",carStep:"Your driver takes you there; show the card below if needed.",cDrv:"Car with driver (arranged)",cGuideCar:"Local guide / car with driver",cGuideCarD:"price confirmed by our planner",xNote:"Extras requested: {x}",esH:"Mobile internet in China",esP:"For your {d}-day trip we suggest:",esPlan:"{d} days · {g} GB",esBuy:"Buy eSIM",vNote:"Enter your email, pay with QPay, and your plan opens the moment the payment goes through. We also email you a copy.",pkVip:"VIP plan",pkVipD:"Full step-by-step plan with every cost. You book the flight or train and hotel yourself.",pkSup:"VIP plan + trip planner",pkSupD:"Everything in the VIP plan, and our planner books your flight or train and hotel for you.",pkPick:"Choose your package",pkFrom:"from {p}",pkOr:"With trip planner support: {p}",ePhone:"Phone number (our planner will call you)",ePhoneNeed:"Please enter a phone number so our planner can reach you.",ePay:"Continue to payment",eP2:"Your plan opens right after payment, and a copy goes to this email.",supNote:"Trip planner support: our planner will contact you within 24 hours at {p} to book your transport and hotel.",vS:"VIP + planner",
+qEye:"Before you pack",qH:"Questions",foot:"Made in Ulaanbaatar.",
+faq:[["Is the free plan really free?","Yes. Build and copy as many plans as you like."],["Do you book the hotel?","With the VIP plan + trip planner package (80,000₮), yes: our planner books your flight or train and hotel. With the VIP plan (30,000₮) you book them yourself; the plan shows what to book and when."],["Why does the bus option have fewer sightseeing days?","Overland takes about a day and a half each way: overnight train to Zamiin-Uud, the border in the morning, then the 14:00 bus from Erlian that reaches Beijing around 02:00."],["Do you choose restaurants for me?","No. We recommend dishes and areas; you eat wherever you like."],["How do I get the VIP plan?","Press “Get the VIP plan”, choose a package, enter your email and pay with QPay. The plan opens the moment the payment goes through, and a copy goes to your email."],["More cities?","Ulaanbaatar to Beijing is first. More routes are coming soon."]],
+pH:"Pay with QPay",pP:"Scan the QR code with your bank app, or tap your bank.",pOrder:"Order",pAmount:"Amount",pWait:"Waiting for payment… keep this window open.",pOpen:"Open the QPay payment page",pCancel:"Cancel",pBusy:"Creating your payment…",needHotel:"Please choose a hotel first: the VIP routes start from it.",
+testBanner:"Test mode: no real payment is taken.",testPay:"Simulate a QPay payment",
+eH:"Payment received",eP:"Enter your email and we'll open your VIP plan and send you a copy.",eMail:"Email",eTg:"Telegram username (optional)",eGo:"Get my VIP plan",eNeed:"Please enter a valid email.",eBusy:"Preparing your plan…",
+vpEye:"Amaraya VIP plan",vpOrder:"Order {o}",vpSent:"A copy has been sent to {e}.",vpTest:"Test mode: on the live site a copy is emailed to {e}.",vpHotel:"Your hotel",vpShow:"Show the driver",vpBook:"Book ahead",vpCheck:"Before you go",vpSos:"Emergency numbers in China",vpSosT:"Police 110 · Ambulance 120 · Fire 119",vpCopy:"Copy VIP plan",vpClose:"Close",vpBookOn:"Book on {d}",
+min:"min",mSub:"Subway",mWalk:"Walk",mTaxi:"Taxi / DiDi",mCar:"Car",best:"Best way",alt:"Or",
+walkTo:"Walk to {s} station (≈{m} min).",ride:"Take Line {l} — next stop {n}. Ride {k} {st} to {s}.",stop1:"stop",stopN:"stops",change:"Change to Line {l} at {s} — next stop {n}. Ride {k} {st} to {t}.",changeSame:"At Wangfujing, change between Line 8 and Line 1 inside the station (follow the signs).",
+leave:"Leave the station{e} and walk ≈{m} min to {d}.",walkOnly:"Walk ≈{m} min ({k} km) to {d}.",taxiL:"≈ {m} min by taxi, about ¥{f}.",
+visit:"Visit",lunch:"Lunch idea",dinner:"Dinner idea",freeT:"Free time — ideas nearby",back:"Back to {h}",leaveH:"Leave {h}",
+flyOut:"Flight Ulaanbaatar → Beijing Capital Airport (≈2 h)",land:"Land, collect bags",airport:"Airport → {h}",airExp:"Airport Express from Terminal 2 or 3 to Dongzhimen (≈25 min, ¥25).",toAirport:"{h} → Airport",airExpB:"Airport Express from Dongzhimen to your terminal (≈25 min, ¥25).",flyHome:"Flight Beijing → Ulaanbaatar (check your ticket time; be at the airport 2 h before)",checkIn:"Check in, rest",
+busOut:"Overnight bus Ulaanbaatar → Zamiin-Uud",busBorder:"Cross the border to Erlian; sleeper bus to Beijing",busArr:"Bus station → {h}",busArrS:"Take a taxi from the bus station: show the driver your hotel card below (≈20–40 min).",busDep:"{h} → bus station",busDepS:"Take a taxi to the bus station printed on your ticket. Leave 1.5 h before departure.",busBack:"Sleeper bus Beijing → Erlian",busHome:"Cross the border; bus or train Zamiin-Uud → Ulaanbaatar",
+wallCar:"Book a car or DiDi for the day (≈1.5 h each way). Leave by 07:30 to beat the crowds.",wallBus:"Or tourist bus: ask your hotel to book a Mutianyu shuttle.",badaBus:"Line 2 to Jishuitan, walk ≈10 min to Deshengmen bus station, then bus 877 to Badaling (≈1–1.5 h).",badaCar:"Or a car / DiDi for the day (≈1.5 h each way).",
+uniSub:"Subway to Universal Resort station (end of Line 7). From the centre, change to Line 7 at Ciqikou (Line 5) or Zhushikou (Line 8). ≈60–70 min.",uniTaxi:"Taxi ≈ 50 min.",d798Taxi:"Taxi or DiDi is easiest (≈25–35 min). Show the driver the card below.",returnSame:"Return the same way.",
+bt0:"Be at Ulaanbaatar railway station (buy tickets in advance)",bt1:"Train 276 Ulaanbaatar → Zamiin-Uud (sleeper, arrives 07:20)",bt2:"Arrive at Zamiin-Uud",bt3:"Cross the border to Erlian by jeep or minibus from the station area (passport check on both sides, ≈2–3 h)",erlianLunch:"noodles or dumplings near Erlian bus station",bt4:"Bus Erlian → Beijing from Erlian international bus station (二连国际汽车站), arrives ≈02:00",bt5:"Check in and sleep (book the hotel from the night of day 2)",bt6:"Bus Beijing → Erlian (≈10–12 h, check the time on your ticket)",bt7:"Arrive in Erlian; rest until the border opens",bt8:"Cross the border to Zamiin-Uud",bt9:"Train 275 Zamiin-Uud → Ulaanbaatar (18:05)",bt10:"Arrive in Ulaanbaatar (09:20)",checkOut:"Check out (leave bags at reception if needed)",cTrainD:"88,000₮ × {n} people (sleeper)",breakfast:"Breakfast at your hotel or a local breakfast stall",cPer:"{p} × {n} people",cCar:"{p} × {c} car(s)",cTk:"adults {a} × {n}, children {k} × {m}",cKids:"children {p} × {m}",cFree:"Free",cInc:"Included in the car for the day",cDay:"car for the whole day",cAltTaxi:"Taxi instead: {p}",cAltSub:"Subway instead: {p}",cAltCar:"Car instead: {p}",
+mealTrain:"Dinner on the train (dining car, or bring food)",mealBus:"Dinner on the bus (bring food and water)",mealZU:"Breakfast near Zamiin-Uud station",mealErB:"Breakfast in Erlian",mealZUL:"Lunch in Zamiin-Uud",mealTrB:"Breakfast on the train",mealAir:"Lunch at the airport",cTrBus:"per person: train {tr} + border {b} + bus {bu} (both ways) × {n} people",cH:"Trip cost estimate",cTr:"{t} Ulaanbaatar ↔ Beijing",cAd:"adults {a} × {n}",cTrD:"{p} × {n} adults, return",cHotel:"Hotel",cHotelD:"{p} × {n} nights × {r} room(s)",cLocal:"Getting around Beijing",cTickets:"Tickets",cFood:"Food",cTotal:"Total",cPP:"≈ {p} per person",cDayT:"Day total",cNote:"Estimates. Exchange rate ¥1 ≈ {r}₮. Subway fares follow Beijing's distance rules; taxi, food and ticket prices change by date. Food is priced as simple local meals per adult: breakfast ¥15, lunch ¥35, dinner ¥50 (children ≈60%). A well-known Peking duck restaurant (Siji Minfu, Quanjude) costs about ¥150–200 per person, and a high-end one (Da Dong, hotel restaurants) about ¥300–500+ per person.",cDinAlt:"Well-known restaurant instead: ≈ ¥150–200 per person; high-end ¥300–500+",chk:["Book your hotel and save the confirmation.","Link your bank card to Alipay and test a small payment.","Set up a roaming eSIM so Google, Gmail and Facebook work.","Carry every family member's passport each day.","Save your hotel's Chinese name and address on your phone (it's in this plan)."]},
+mn:{nBuild:"Аяллаа бүтээх",nVip:"VIP төлөвлөгөө",nFaq:"Асуулт",hEye:"Amaraya · Өөрт тохирох аяллаа ол",h1a:"Улаанбаатараас Бээжин,",h1b:"өөрийнхөөрөө.",hP:"Хэрхэн явахаа сонгож, буудлаа шилээд, өдөр бүр юу үзэхээ шийдээрэй. Үнэгүй төлөвлөгөө тань шууд бүрдэнэ.",soon:"Бусад чиглэл удахгүй",
+s1:"Огноо, аялагчид",start:"Эхлэх өдөр",days:"Хоног",adults:"Насанд хүрэгчид",kids:"Хүүхэд (12-оос доош)",s2:"Юугаар явах вэ?",s3:"Буудлаа сонгох",s4:"Өдөр бүр юу үзэхээ сонгох",suggest:"Санал болгох төлөвлөгөөгөөр бөглөх",clear:"Бүх өдрийг цэвэрлэх",
+hAll:"Бүх бүс",hSort:"Үнээр эрэмбэлсэн",perNight:"≈ {p} / шөнө",perNote:"2 хүний 1 өрөө; үнэ огнооноос хамаарна",rooms:"Танд ойролцоогоор {r} өрөө хэрэгтэй.",choose:"Сонгох",chosen:"Сонгосон",walkSt:"{s} ({l}-р шугам) · {m} мин алхана",gMap:"Google Maps",tripCom:"Trip.com дээр үзэх",gOpen:"Энэ замыг Google Maps-д нээх",
+slot:{M:"Өглөө",A:"Үдээс хойш",E:"Орой"},size:{"0.5":"≈1–2 цаг","1":"Хагас өдөр","1.5":"Өдрийн ихэнх","2":"Бүтэн өдөр",ev:"Орой"},
+add:"+ Энэ өдөрт газар нэмэх",fits:"Энэ өдөрт багтана",notfit:"Энэ өдөр боломжгүй",why:{already:"аль хэдийн нэмсэн",closed:"энэ өдөр амарна",time:"цаг хүрэхгүй",ev:"оройн төлөвлөгөө бий",season:"энэ улиралд ажиллахгүй",full:"бүтэн өдөр хэрэгтэй; энэ өдөр зөвхөн өглөө эсвэл үдээс хойш"},cats:{history:"Түүхэн газар, ордон",wall:"Цагаан хэрэм",museum:"Музей",park:"Цэцэрлэгт хүрээлэн, үзэх цэг",fun:"Зугаа цэнгэл, гэр бүл",evening:"Орой, үзвэр",street:"Гудамж, зах",mall:"Худалдааны төв",relax:"Амралт, спа"},tFree:"Үнэгүй",tFreeBk:"Үнэгүй · онлайнаар захиална",tTicket:"Тасалбартай",allH:"Бээжингийн шилдэг 35 газар",allP:"Төрлөөр нь ангилсан. “Нэмэх” дарвал багтах эхний өдөрт нэмнэ.",addAny:"Нэмэх",added:"Нэмсэн",noRoom:"Сул өдөр алга",noFull:"Сул бүтэн өдөр алга",recH:"Бидний зөвлөмж",recP:"{d} хоног ({tr}): Бээжинд ойролцоогоор {s} өдөр үзэж сонирхоно. {a}–{b} газар, мөн {e} оройн үйл ажиллагаа санал болгож байна.",recKids:"Хүүхэдтэй тул тайван хэмнэлээр төлөвлөнө.",recShort:"Зөвлөмж: {a}–{b} газар + {e} орой · сонгосон: {n} газар, {m} орой",lvl:["Хямд","Дунд","Тав тухтай"],oH:"Өөр буудал (Trip.com-оос)",oP:"Trip.com дээр өөр буудал олсон уу? Нэр, хамгийн ойр метроны буудлыг нь оруулбал VIP замууд тэндээс эхэлнэ.",oSearch:"Trip.com дээр буудал хайх",oName:"Буудлын нэр",oSt:"Хамгийн ойр метроны буудал",oStPick:"Сонгох…",oPrice:"≈ Нэг шөнийн үнэ ₮ (заавал биш)",oUse:"Энэ буудлыг сонгох",oNeed:"Буудлын нэрээ оруулж, ойр метроны буудлаа сонгоно уу.",oNear:"{s} буудлын ойролцоо",cHotelNA:"үнэ оруулаагүй; захиалгын үнээ нэмнэ үү",lunchIn:"паркийн дотор хооллоно",taxiGo:"{d} хүртэл такси эсвэл DiDi-гээр (≈{m} мин). Доорх картыг жолоочид үзүүл.",
+noPlaces:"Одоогоор төлөвлөөгүй. Газар нэмэх эсвэл санал болгох төлөвлөгөөг ашиглаарай.",travelDay:"Замын өдөр",remove:"Хасах",
+far:"Эдгээр газар ойролцоогоор {k} км зайтай. Замд илүү цаг тооцоорой.",fromHotel:"Буудлаас ойролцоогоор {k} км.",tooShort:"{t} дор хаяж {n} хоног шаардана. Аяллыг {n} хоног болголоо.",dropped:"Замын өдрүүдэд цаг багатай тул зарим газрыг хаслаа.",
+sum:"Таны аялал",sumPlaces:"{n} газар төлөвлөсөн",see:"Үнэгүй төлөвлөгөөгөө харах",vipBtn:"VIP төлөвлөгөө авах",noHotel:"Буудал сонгоогүй байна",
+planEye:"Таны үнэгүй төлөвлөгөө",planH:"Таны Бээжингийн аялал",copy:"Төлөвлөгөө хуулах",copied:"Хуулсан",copyFail:"Хуулж чадсангүй",getThere:"Хэрхэн очих",stay:"Буудаллах газар",nights:"{n} шөнө",food:"Амтлах хоол",foodNote:"Зөвхөн зөвлөмж: хүссэн газраа хооллоорой.",tips:"Анхаарах зүйлс",people:"{a} том хүн, {k} хүүхэд",peopleA:"{a} том хүн",
+upEye:"Amaraya VIP",upH:"Бүх замыг тань нарийвчлан гаргаж өгье",upP:"Буудлаас газар бүр хүртэлх газрын зурагтай алхам алхмын заавар, метроны шугам, гарц, Хятад бичигтэй таксины карт, бүтэн хуваарь, захиалгын огноо.",upFor:"{d} хоногийн",
+vEye:"Amaraya VIP",vH:"Бүх замыг нарийвчлан гаргуулах уу?",vP:"Үнэгүй төлөвлөгөө хаашаа явахыг харуулна. VIP төлөвлөгөө яаж явахыг яг харуулна: буудлаас газар бүр хүртэл, буцахдаа ч, метроны шугам, буудал, гарц, Хятад бичигтэй таксины карт, зам бүрийн газрын зурагтай.",vF:"Үнэгүй",vV:"VIP",
+vRows:[["Өдөр бүрийн төлөвлөгөө","Таны сонгосон газрууд","Гарах, хүрэх цагтай хуваарь","Гарах, хүрэх цагтай хуваарь"],["Хотын дотор зорчих","","Зам бүрийн метроны алхам: шугам, чиглэл, буудал, шилжих, гарц","Мөн адил"],["Такси","","Таксины хугацаа, ойролцоо үнэ, жолоочид үзүүлэх Хятад карт","Мөн адил"],["Газрын зураг","","Зам бүрийн газрын зураг, Google Maps холбоос","Мөн адил"],["Зардал","","Бүх зардал: тээвэр, тасалбар, хоол, өдрийн нийлбэр","Мөн адил"],["Нислэг/галт тэрэг, буудал захиалах","","Өөрөө захиална; юуг, хэзээ гэдгийг зааж өгнө","Бид захиалж өгнө"],["Хоол","Амтлах хоол","Байгаа газрын ойролцоох өдрийн болон оройн хоолны санаа","Мөн адил"]],
+vTiers:["4 хүртэл хоног","5–7 хоног","8+ хоног"],ckH:"Явахаас өмнө",ckP:"Бэлтгэлээ хийхдээ тэмдэглээрэй. Тэмдэглэгээ энэ төхөөрөмж дээр хадгалагдана.",ckG:{doc:"Бичиг баримт",money:"Мөнгө",phone:"Утас, апп",book:"Захиалга",pack:"Ачаа"},ck:{entry:"Монгол паспортын нэвтрэх журмыг Улаанбаатар дахь Хятадын Элчин сайдын яамнаас шалгаарай.",pass:"Хүүхэд ч гэсэн аялагч бүрийн паспорт дор хаяж 6 сарын хугацаатай байх.",copies:"Бүх паспорт, захиалгын зургийг утсандаа хадгал.",alipay:"Alipay суулгаж, олон улсын хувилбарыг сонгоод, паспортоо баталгаажуулж, Visa эсвэл Mastercard картаа холбо. Бага дүнгээр туршаарай.",wechat:"Нөөцөд WeChat суулга; зарим ресторан WeChat QR цэс ашигладаг.",cash:"Жижиг дэлгүүр, яаралтай үед бага зэрэг юань бэлнээр авч яв.",esim:"Явахаасаа өмнө роуминг эсвэл eSIM тохируул; роуминг eSIM-тэй бол Google, Gmail, Facebook ажиллана.",esimOurs:"Хятадын eSIM-ээ худалдаж аваад (холбоос VIP төлөвлөгөөнд), явахаасаа өмнө суулга.",amap:"Газрын зурагт Amap (Gaode), таксинд DiDi суулга (DiDi Alipay дотор ч ажилладаг).",transl:"Орчуулгын апп суулгаж, офлайн Хятад хэлийг татаж ав.",hotel:"Буудлаа захиалж, баталгаагаа хадгал.",flight:"Нислэгээ захиалж, ачааны дүрмийг шалга.",train:"276 / 275-р галт тэрэгний тасалбарыг урьдчилж ав; Эрээний автобусны тасалбарыг Эрээнд авна.",bookPl:"Урьдчилж захиал: {x}.",w12:"Бээжингийн өвөл хүйтэн, хуурай, ихэвчлэн 0 °C-аас доош: дулаан куртик, малгай, бээлий.",w3:"Хавар: өдөр зөөлөн, орой сэрүүн; зарим өдөр тоостой.",w6:"Зун: халуун, ихэвчлэн 30 °C-аас дээш, бороо орно: малгай, ус, нимгэн хувцас.",w9:"Намар хамгийн тохиромжтой улирал; 11-р сард орой сэрүүсдэг.",plug:"Бүх нийтийн цахилгааны адаптер, зөөврийн цэнэглэгч.",shoes:"Тухтай гутал: өдөр бүр их алхана."},shareBtn:"Төлөвлөгөөг хуваалцах",shareOk:"Холбоос хуулагдлаа. Гэр бүлдээ илгээ: тэд нээж, өөрчилж, буцааж хуваалцаж болно.",shareFail:"Хуулж чадсангүй. Энэ холбоосыг хуул:",shared:"Хуваалцсан төлөвлөгөө нээгдлээ. Хүссэнээ өөрчлөөд буцааж хуваалцаарай.",pdfBtn:"PDF татах",pdfTip:"Хэвлэх цонхонд “Save as PDF” (PDF-ээр хадгалах)-ыг сонгоно уу.",aiH:"Аяллаа тайлбарлаарай",aiP:"Өөрийнхөөрөө, Монгол эсвэл Англиар бичээрэй. Доорх бүх зүйлийг бид бөглөнө; дараа нь хүссэнээ өөрчилж болно.",aiPh:"жишээ нь: 2 том хүн, 7 настай хүүхэд, 1-р сард Бээжинд 5 хоног, онгоцоор, Ванфүжин орчмын дунд зэргийн буудал. Хүүхдүүд амьтанд дуртай; нэг өдөр дэлгүүр хэснэ.",aiGo:"Аяллаа бүтээх",aiBusy:"Аяллыг тань бүтээж байна…",aiDone:"Боллоо: аялал тань доор бөглөгдлөө.",aiFail:"Уучлаарай, амжилтгүй боллоо. Дахин оролдох эсвэл доорх алхмуудыг бөглөнө үү.",aiLimit:"Өнөөдрийн хязгаарт хүрлээ. Доорх алхмуудыг бөглөнө үү.",aiShort:"Аяллынхаа талаар арай дэлгэрэнгүй бичнэ үү.",aiQ:"Илүү сайн болгохын тулд хэлээрэй:",lpDone:"Анхны төлөвлөгөө: {x}.",lpQDates:"Хэдний өдрөөс аялах вэ?",lpNoWall:"Цагаан хэрэмд бүтэн сул өдөр хэрэгтэй. Нэг хоёр өдөр нэмэх эсвэл онгоцоор явбал багтана.",lpQPeople:"Хэдэн том хүн, хүүхэд явах вэ?",lpWhat:{days:"{n} хоног",ad:"{n} том хүн",kd:"{n} хүүхэд",kd1:"1 хүүхэд",fl:"онгоцоор",bus:"галт тэрэг + автобусаар",mo:"{m}-р сард",likes:"{c} илүү"},prH:"Урьдчилан харах: таны VIP төлөвлөгөө",prP:"Энэ бол таны буудлаас тооцсон таны өөрийн {d}-р өдөр. Бүх зам, газрын зураг, зардлыг харахын тулд бүтэн төлөвлөгөөг нээнэ үү.",prUnlock:"Бүтэн VIP төлөвлөгөөг нээх",prNeed:"VIP төлөвлөгөөгөө урьдчилан харахын тулд буудлаа сонгоно уу.",xH:"Нэмэлт үйлчилгээ (үнийг тохирно)",xP:"Төлбөрийн дараа зохион байгуулагч үнийг баталж, зохион байгуулна.",xGuide:"Орон нутгийн хөтөч",xCar:"Жолоочтой машин",xDay:"{n}-р өдөр",gMeet:"Хөтөч тань буудлын үүдний танхимд тосно",carPick:"Жолооч тань буудлаас тань авна",carStep:"Жолооч тань хүргэнэ; шаардлагатай бол доорх картыг үзүүл.",cDrv:"Жолоочтой машин (захиалсан)",cGuideCar:"Хөтөч / жолоочтой машин",cGuideCarD:"үнийг зохион байгуулагч батална",xNote:"Хүссэн нэмэлт: {x}",esH:"Хятадад гар утасны интернэт",esP:"Таны {d} хоногийн аялалд санал болгох:",esPlan:"{d} хоног · {g} GB",esBuy:"eSIM худалдаж авах",vNote:"И-мэйлээ оруулж, QPay-ээр төлөхөд төлөвлөгөө тань шууд нээгдэнэ. Хуулбарыг и-мэйлээр бас илгээнэ.",pkVip:"VIP төлөвлөгөө",pkVipD:"Бүх зардалтай алхам алхмын бүтэн төлөвлөгөө. Нислэг эсвэл галт тэрэг, буудлаа өөрөө захиална.",pkSup:"VIP + аяллын зохион байгуулагч",pkSupD:"VIP төлөвлөгөөний бүх зүйл, мөн манай зохион байгуулагч нислэг эсвэл галт тэрэг, буудлыг тань захиалж өгнө.",pkPick:"Багцаа сонгоно уу",pkFrom:"{p}-с",pkOr:"Зохион байгуулагчийн тусламжтай: {p}",ePhone:"Утасны дугаар (зохион байгуулагч холбогдоно)",ePhoneNeed:"Зохион байгуулагч холбогдох утасны дугаараа оруулна уу.",ePay:"Төлбөр рүү үргэлжлүүлэх",eP2:"Төлбөр төлөгдмөгц төлөвлөгөө нээгдэж, хуулбар нь энэ и-мэйлд очно.",supNote:"Аяллын зохион байгуулагч: 24 цагийн дотор {p} дугаарт холбогдож, тээвэр, буудлыг тань захиална.",vS:"VIP + зохион байгуулагч",
+qEye:"Ачаагаа баглахаас өмнө",qH:"Түгээмэл асуулт",foot:"Улаанбаатарт бүтээв.",
+faq:[["Үнэгүй төлөвлөгөө үнэхээр үнэгүй юу?","Тийм. Хүссэн хэмжээгээрээ бүтээж, хуулаарай."],["Та буудал захиалж өгөх үү?","VIP + аяллын зохион байгуулагч багцад (80,000₮) тийм: манай зохион байгуулагч нислэг эсвэл галт тэрэг, буудлыг тань захиална. VIP төлөвлөгөөнд (30,000₮) өөрөө захиална; юуг, хэзээ захиалахыг төлөвлөгөө зааж өгнө."],["Автобусаар явахад яагаад үзэх өдөр цөөн байна вэ?","Автобус Замын-Үүд, Эрээнээр дамжиж нэг тал руу бараг нэг өдөр явдаг тул эхний болон сүүлийн өдрүүд замд өнгөрнө."],["Та ресторан сонгож өгөх үү?","Үгүй. Бид хоол, бүсийг зөвлөнө; та хүссэн газраа хооллоорой."],["VIP төлөвлөгөөг яаж авах вэ?","“VIP төлөвлөгөө авах” товчийг дарж, багцаа сонгоод, и-мэйлээ оруулж, QPay-ээр төлнө. Төлбөр төлөгдмөгц төлөвлөгөө нээгдэж, хуулбар нь и-мэйлд очно."],["Өөр хот бий юу?","Эхлээд Улаанбаатар–Бээжин. Бусад чиглэл удахгүй нэмэгдэнэ."]],
+pH:"QPay-ээр төлөх",pP:"Банкны аппаараа QR кодыг уншуулах, эсвэл банкаа сонгоно уу.",pOrder:"Захиалга",pAmount:"Дүн",pWait:"Төлбөр хүлээж байна… энэ цонхыг бүү хаагаарай.",pOpen:"QPay төлбөрийн хуудсыг нээх",pCancel:"Болих",pBusy:"Төлбөр үүсгэж байна…",needHotel:"Эхлээд буудлаа сонгоно уу: VIP замууд тэндээс эхэлнэ.",
+testBanner:"Туршилтын горим: бодит төлбөр авахгүй.",testPay:"QPay төлбөрийг дуурайх",
+eH:"Төлбөр амжилттай",eP:"И-мэйлээ оруулбал VIP төлөвлөгөөг тань нээж, хуулбарыг илгээнэ.",eMail:"И-мэйл",eTg:"Telegram хэрэглэгчийн нэр (заавал биш)",eGo:"VIP төлөвлөгөөгөө авах",eNeed:"Зөв и-мэйл хаяг оруулна уу.",eBusy:"Төлөвлөгөөг бэлтгэж байна…",
+vpEye:"Amaraya VIP төлөвлөгөө",vpOrder:"Захиалга {o}",vpSent:"Хуулбарыг {e} руу илгээлээ.",vpTest:"Туршилтын горим: жинхэнэ сайт дээр хуулбар {e} руу очно.",vpHotel:"Таны буудал",vpShow:"Жолоочид үзүүлэх",vpBook:"Урьдчилан захиалах",vpCheck:"Явахаас өмнө",vpSos:"Хятад дахь яаралтай дугаар",vpSosT:"Цагдаа 110 · Түргэн тусламж 120 · Гал 119",vpCopy:"VIP төлөвлөгөө хуулах",vpClose:"Хаах",vpBookOn:"{d}-нд захиална",
+min:"мин",mSub:"Метро",mWalk:"Явган",mTaxi:"Такси / DiDi",mCar:"Машин",best:"Хамгийн тохиромжтой",alt:"Эсвэл",
+walkTo:"{s} буудал руу алхана (≈{m} мин).",ride:"{l}-р шугамд суу — дараагийн буудал {n}. {k} {st} яваад {s}-д буу.",stop1:"буудал",stopN:"буудал",change:"{s}-д {l}-р шугам руу шилж — дараагийн буудал {n}. {k} {st} яваад {t}-д буу.",changeSame:"Wangfujing буудал дотроо 8 ба 1-р шугамын хооронд шилжинэ (тэмдгийг дага).",
+leave:"Буудлаас гараад{e} ≈{m} мин алхаж {d} хүрнэ.",walkOnly:"≈{m} мин ({k} км) алхаж {d} хүрнэ.",taxiL:"Таксигаар ≈ {m} мин, ойролцоогоор ¥{f}.",
+visit:"Үзэх",lunch:"Өдрийн хоолны санаа",dinner:"Оройн хоолны санаа",freeT:"Чөлөөт цаг — ойролцоох санаа",back:"{h} руу буцах",leaveH:"{h}-ээс гарах",
+flyOut:"Нислэг Улаанбаатар → Бээжингийн нисэх буудал (≈2 цаг)",land:"Газардаж, ачаагаа авах",airport:"Нисэх буудал → {h}",airExp:"T2 эсвэл T3-аас Airport Express-ээр Dongzhimen хүртэл (≈25 мин, ¥25).",toAirport:"{h} → Нисэх буудал",airExpB:"Dongzhimen-оос Airport Express-ээр терминал хүртэл (≈25 мин, ¥25).",flyHome:"Нислэг Бээжин → Улаанбаатар (тасалбарын цагаа шалгаж, 2 цагийн өмнө нисэх буудалд оч)",checkIn:"Буудалдаа буух, амрах",
+busOut:"Шөнийн автобус Улаанбаатар → Замын-Үүд",busBorder:"Хил гарч Эрээн; унтлагын автобусаар Бээжин",busArr:"Автобусны буудал → {h}",busArrS:"Автобусны буудлаас такси барь: доорх буудлын картыг жолоочид үзүүл (≈20–40 мин).",busDep:"{h} → автобусны буудал",busDepS:"Тасалбар дээрх автобусны буудал руу такси бариарай. Хөдлөхөөс 1.5 цагийн өмнө гар.",busBack:"Унтлагын автобус Бээжин → Эрээн",busHome:"Хил гарч, Замын-Үүдээс автобус эсвэл галт тэргээр Улаанбаатар",
+wallCar:"Өдрийн турш машин эсвэл DiDi захиал (нэг тал ≈1.5 цаг). Хөл хөдөлгөөнөөс өмнө 07:30-д гар.",wallBus:"Эсвэл аялалын автобус: буудлаараа Мутяньюйн шаттл захиалуул.",badaBus:"2-р шугамаар Jishuitan, ≈10 мин алхаж Deshengmen автобусны буудал, тэндээс 877 автобусаар Бадалин (≈1–1.5 цаг).",badaCar:"Эсвэл өдрийн турш машин / DiDi (нэг тал ≈1.5 цаг).",
+uniSub:"Метрогоор Universal Resort буудал (7-р шугамын төгсгөл). Төвөөс Ciqikou (5-р шугам) эсвэл Zhushikou (8-р шугам)-д 7-р шугам руу шилжинэ. ≈60–70 мин.",uniTaxi:"Такси ≈ 50 мин.",d798Taxi:"Такси эсвэл DiDi хамгийн хялбар (≈25–35 мин). Доорх картыг жолоочид үзүүл.",returnSame:"Буцахдаа ижил замаар.",
+bt0:"Улаанбаатар өртөөнд ирэх (тасалбараа урьдчилж авна)",bt1:"276-р галт тэрэг Улаанбаатар → Замын-Үүд (унтлагын, 07:20-д хүрнэ)",bt2:"Замын-Үүдэд хүрэх",bt3:"Өртөөний орчмоос жийп, микроавтобусаар хил гарч Эрээн (хоёр талд паспорт шалгана, ≈2–3 цаг)",erlianLunch:"Эрээний автобусны буудлын ойролцоо гоймон, банш",bt4:"Эрээний олон улсын автобусны буудлаас (二连国际汽车站) Бээжин рүү автобус, ≈02:00-д хүрнэ",bt5:"Буудалдаа буугаад унтах (буудлыг 2 дахь өдрийн шөнөөс захиална)",bt6:"Автобус Бээжин → Эрээн (≈10–12 цаг, тасалбар дээрх цагийг шалга)",bt7:"Эрээнд хүрч, хил нээгдэх хүртэл амрах",bt8:"Хил гарч Замын-Үүд",bt9:"275-р галт тэрэг Замын-Үүд → Улаанбаатар (18:05)",bt10:"Улаанбаатарт хүрэх (09:20)",checkOut:"Буудлаас гарах (ачаагаа ресепшнд үлдээж болно)",cTrainD:"88,000₮ × {n} хүн (унтлагын)",breakfast:"Буудалдаа эсвэл ойролцоох өглөөний цайны газарт",cPer:"{p} × {n} хүн",cCar:"{p} × {c} машин",cTk:"том хүн {a} × {n}, хүүхэд {k} × {m}",cKids:"хүүхэд {p} × {m}",cFree:"Үнэгүй",cInc:"Өдрийн машинд багтсан",cDay:"бүтэн өдрийн машин",cAltTaxi:"Таксигаар бол: {p}",cAltSub:"Метрогоор бол: {p}",cAltCar:"Машинаар бол: {p}",
+mealTrain:"Галт тэргэнд оройн хоол (вагон-ресторан эсвэл авч явах)",mealBus:"Автобусанд оройн хоол (хоол, ус авч явах)",mealZU:"Замын-Үүд өртөөний орчимд өглөөний цай",mealErB:"Эрээнд өглөөний цай",mealZUL:"Замын-Үүдэд үдийн хоол",mealTrB:"Галт тэргэнд өглөөний цай",mealAir:"Нисэх буудалд үдийн хоол",cTrBus:"нэг хүнд: галт тэрэг {tr} + хил {b} + автобус {bu} (хоёр тал) × {n} хүн",cH:"Аяллын зардлын тооцоо",cTr:"{t} Улаанбаатар ↔ Бээжин",cAd:"том хүн {a} × {n}",cTrD:"{p} × {n} том хүн, хоёр тал",cHotel:"Буудал",cHotelD:"{p} × {n} шөнө × {r} өрөө",cLocal:"Бээжин доторх зорчих",cTickets:"Тасалбар",cFood:"Хоол",cTotal:"Нийт",cPP:"нэг хүнд ≈ {p}",cDayT:"Өдрийн дүн",cNote:"Ойролцоо тооцоо. Ханш ¥1 ≈ {r}₮. Метроны үнэ Бээжингийн зайн дүрмээр; такси, хоол, тасалбарын үнэ огнооноос хамаарна. Хоолыг энгийн орон нутгийн хоолоор, том хүнд: өглөө ¥15, өдөр ¥35, орой ¥50 (хүүхэд ≈60%) гэж тооцов. Нэртэй Бээжин нугасны ресторан (Siji Minfu, Quanjude) нэг хүнд ≈ ¥150–200, өндөр зэрэглэлийнх (Da Dong, зочид буудлын ресторан) ≈ ¥300–500+.",cDinAlt:"Нэртэй ресторанд бол: нэг хүнд ≈ ¥150–200; өндөр зэрэглэлд ¥300–500+",chk:["Буудлаа захиалж, баталгаагаа хадгалаарай.","Банкны картаа Alipay-д холбож, бага дүнгээр туршаарай.","Google, Gmail, Facebook ажиллахын тулд роуминг eSIM тохируулаарай.","Гэр бүлийн хүн бүрийн паспортыг өдөр бүр биедээ авч яваарай.","Буудлынхаа Хятад нэр, хаягийг утсандаа хадгал (энэ төлөвлөгөөнд бий)."]}
+};
+let lang='en';
+const t=k=>T[lang][k];
+const L=o=>o?(o[lang]??o.en):'';
+const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]??'');
+const nm=p=>lang==='mn'?p.mn:p.en, nt=p=>lang==='mn'?p.nm:p.ne, bkn=p=>lang==='mn'?p.bm:p.bk;
+const money=n=>Math.round(n).toLocaleString('en-US')+'₮';
+const WDMN=['Ням','Даваа','Мягмар','Лхагва','Пүрэв','Баасан','Бямба'];
+const fmtD=d=>lang==='mn'?`${d.getMonth()+1}-р сарын ${d.getDate()}, ${WDMN[d.getDay()]}`:d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const hm=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(Math.round(m%60)).padStart(2,'0')}`;
+
+/* ================= STATE ================= */
+const KEY='aylal-bj-v3';
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const S={start:iso(new Date(Date.now()+30*864e5)),days:5,adults:2,kids:0,transport:'flight',hotel:'',area:'all',plan:[],other:{name:'',st:'',mnt:''}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v===3)Object.assign(S,s.S);lang=localStorage.getItem('aylal-lang')||'en'}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({v:3,S}))}catch{}};
+const P=id=>R.places.find(p=>p.id===id);
+function otherHotel(){const o=S.other;if(!o||!o.name||!STN[o.st])return undefined;const s=STN[o.st];return{id:'other',other:1,name:o.name,mn:o.name,zh:o.name,addr:'',area:'',stars:0,mnt:+o.mnt||0,lat:s[0],lon:s[1],st:[[o.st,8]],en_n:'',mn_n:''}}
+const H=()=>S.hotel==='other'?otherHotel():HOTELS.find(h=>h.id===S.hotel);
+const hName=h=>lang==='mn'?h.mn:h.name;
+const PKG={vip:30000,support:80000};const vipFee=()=>PKG.vip;
+const rooms=()=>Math.max(Math.ceil(S.adults/2),Math.ceil((S.adults+S.kids)/4));
+
+/* ================= DAYS ================= */
+const TR=()=>R.transports[S.transport];
+const minDays=()=>TR().start.length+TR().end.length;
+function slots(i){const tr=TR(),n=S.days;if(i<tr.start.length)return tr.start[i];if(i>=n-tr.end.length)return tr.end[i-(n-tr.end.length)];return 'MAE'}
+const cap=i=>(slots(i).match(/[MA]/g)||[]).length;
+const hasEv=i=>slots(i).includes('E');
+const used=i=>(S.plan[i]||[]).reduce((s,id)=>s+(P(id).ev?0:P(id).size),0);
+const evUsed=i=>(S.plan[i]||[]).some(id=>P(id).ev);
+function dateOf(i){const[y,m,d]=S.start.split('-').map(Number);return new Date(y,m-1,d+i)}
+const wd=i=>dateOf(i).getDay();
+const nights=()=>Math.max(0,S.days-(S.transport==='flight'?1:4));
+function why(i,id){const p=P(id);if(S.plan.some(d=>d.includes(id)))return 'already';if((p.closed||[]).includes(wd(i)))return 'closed';if(p.months&&!p.months.includes(dateOf(i).getMonth()+1))return 'season';if(p.ev){if(!hasEv(i))return 'time';if(evUsed(i))return 'ev';return null}if(p.size>cap(i)+1e-9)return 'full';if(cap(i)-used(i)<p.size-1e-9)return 'time';return null}
+const km=(a,b)=>{const r=Math.PI/180,x=(b.lon-a.lon)*r*Math.cos((a.lat+b.lat)/2*r),y=(b.lat-a.lat)*r;return Math.sqrt(x*x+y*y)*6371};
+function fixPlan(){let dropped=false;const n=S.days;S.plan=Array.from({length:n},(_,i)=>(S.plan[i]||[]).filter(id=>P(id)));
+ for(let i=0;i<n;i++){const keep=[];let u=0,ev=false;for(const id of S.plan[i]){const p=P(id);if(p.ev){if(hasEv(i)&&!ev){keep.push(id);ev=true}else dropped=true}else if(u+p.size<=cap(i)+1e-9){keep.push(id);u+=p.size}else dropped=true}S.plan[i]=keep}
+ return dropped}
+function suggest(pref){
+ S.plan=S.plan.map(()=>[]);
+ const h=H(),list=pref||(S.kids?R.suggest.kids:((h&&(h.mnt||300000)<300000)?R.suggest.budget:R.suggest.comfort));const rc=rec();let nd=0,ne=0;
+ for(const id of list){const p=P(id);if(!p)continue;if(p.ev?ne>=rc.e:nd>=rc.b)continue;let best=-1,score=1e9;
+  for(let i=0;i<S.days;i++){if(why(i,id))continue;const day=S.plan[i].map(P).filter(q=>!q.ev);
+   let s=day.length?Math.min(...day.map(q=>km(q,p))):6;if(p.ev&&!day.length)s=8;if(!p.ev&&day.length&&s>9)continue;if(s<score){score=s;best=i}}
+  if(best>=0){S.plan[best].push(id);if(p.ev)ne++;else nd++}}
+ S.plan=S.plan.map(d=>[...d.filter(id=>!P(id).ev),...d.filter(id=>P(id).ev)]);
+}
+let X={guide:[],car:[]};
+const isCar=i=>X.car.includes(i),isGuide=i=>X.guide.includes(i);
+const bjDays=()=>[...Array(S.days).keys()].filter(i=>slots(i));
+function rec(){let u=0,ev=0;for(let i=0;i<S.days;i++){u+=cap(i);if(hasEv(i))ev++}
+ const b=Math.max(1,Math.floor(u*(S.kids?.75:1))),a=Math.max(1,Math.round(b*.75));return{a,b,e:Math.ceil(ev/2),s:u/2}}
+function travelNotes(){const N=L(TR().notes),n=S.days,m={},put=(i,s,x)=>{(m[i]=m[i]||[]).push([s,x])};
+ if(S.transport==='flight'){put(0,'M',N[0]);put(n-1,'A',N[1])}else{put(0,'',N[0]);put(1,'',N[1]);put(2,'',N[2]);put(n-3,'',N[3]);put(n-2,'',N[4]);put(n-1,'',N[5])}return m}
+function dayItems(i){let pos=slots(i).includes('M')?0:1;return S.plan[i].map(id=>{const p=P(id);let s;if(p.ev)s='E';else{s=pos<1?'M':'A';pos+=p.size}return{p,s}})}
+function dayWarn(i){const d=S.plan[i].map(P).filter(p=>!p.ev);let mx=0;for(let a=0;a<d.length;a++)for(let b=a+1;b<d.length;b++)mx=Math.max(mx,km(d[a],d[b]));return mx>9?fill(t('far'),{k:Math.round(mx)}):''}
+const peopleText=()=>S.kids?fill(t('people'),{a:S.adults,k:S.kids}):fill(t('peopleA'),{a:S.adults});
+const placesCount=()=>S.plan.flat().length;
+const CATS=['history','wall','museum','park','fun','evening','street','mall','relax'];
+const tag=p=>TICKET[p.id]?t('tTicket'):(p.bk?t('tFreeBk'):t('tFree'));
+const sizeLabel=p=>p.ev?t('size').ev:t('size')[String(p.size)];
+
+/* ================= SUBWAY ROUTING ================= */
+const ADJ={};
+for(const[ln,o]of Object.entries(LINES)){const s=o.s;for(let k=0;k<s.length;k++){const a=s[k],b=s[k+1]??(o.loop?s[0]:null);if(!b)continue;(ADJ[a]=ADJ[a]||[]).push({to:b,line:ln});(ADJ[b]=ADJ[b]||[]).push({to:a,line:ln})}}
+for(const[a,b]of Object.entries(SAME)){(ADJ[a]=ADJ[a]||[]).push({to:b,line:'x'});(ADJ[b]=ADJ[b]||[]).push({to:a,line:'x'})}
+const G=k=>({lat:STN[k][0],lon:STN[k][1]});
+function subRoute(fromSt,toSt){
+ const dest=Object.fromEntries(toSt),best={},Q=[];let win=null;
+ for(const[s,w]of fromSt)Q.push({st:s,line:null,c:w+3,prev:null});
+ while(Q.length){Q.sort((a,b)=>a.c-b.c);const u=Q.shift(),key=u.st+'|'+u.line;if(best[key]<=u.c)continue;best[key]=u.c;
+  if(u.st in dest&&u.line){const tot=u.c+dest[u.st];if(!win||tot<win.tot)win={tot,u}}
+  if(win&&u.c>win.tot)break;
+  for(const e of ADJ[u.st]||[]){let add,nl=e.line;if(e.line==='x'){add=4}else{add=2.5;if(u.line&&u.line!=='x'&&u.line!==e.line)add+=5}Q.push({st:e.to,line:nl,c:u.c+add,prev:u})}}
+ if(!win)return null;
+ const path=[];for(let u=win.u;u;u=u.prev)path.unshift(u);
+ const segs=[];for(let k=1;k<path.length;k++){const ln=path[k].line;if(ln==='x'){segs.push({x:1,from:path[k-1].st,to:path[k].st});continue}const last=segs[segs.length-1];if(last&&!last.x&&last.line===ln)last.s.push(path[k].st);else segs.push({line:ln,s:[path[k-1].st,path[k].st]})}
+ return {mins:Math.round(win.tot),segs,startSt:path[0].st,endSt:path[path.length-1].st,startWalk:fromSt.find(x=>x[0]===path[0].st)[1],endWalk:dest[path[path.length-1].st]};
+}
+function subSteps(r,destName,exitNote){
+ const out=[fill(t('walkTo'),{s:STN[r.startSt][2],m:r.startWalk})];let first=true;
+ for(const g of r.segs){if(g.x)continue;
+  const k=g.s.length-1,st=k===1?t('stop1'):t('stopN'),o={l:g.line,n:STN[g.s[1]][2],k,st,s:STN[g.s[0]][2],t:STN[g.s[k]][2]};
+  if(first){out.push(fill(t('ride'),{...o,s:STN[g.s[k]][2]}));first=false}else out.push(fill(t('change'),o))}
+ out.push(fill(t('leave'),{e:exitNote?` (${exitNote})`:'',m:r.endWalk,d:destName}));
+ return out;
+}
+const taxiOf=d=>{const road=d*1.35;return{m:Math.round(road/18*60+5),f:Math.max(15,Math.round((13+Math.max(0,road-3)*2.3)/5)*5)}};
+/* endpoints */
+const hotelEP=()=>{const h=H();return{lat:h.lat,lon:h.lon,name:hName(h),zh:h.zh+'\n'+h.addr,st:h.st,hotel:1}};
+const placeEP=p=>{const x=PLACEX[p.id]||{};return{lat:p.lat,lon:p.lon,name:nm(p),zh:x.zh||'',st:x.st,special:x.special,exitNote:x.exitNote?L(x.exitNote):'',id:p.id}};
+const afterEP=p=>{const x=PLACEX[p.id]||{};if(x.exit)return{lat:x.exit.lat,lon:x.exit.lon,name:L(x.exit),zh:'',st:x.exit.st};return placeEP(p)};
+
+/* ================= GOOGLE MAPS ================= */
+const gMode=m=>({sub:'transit',walk:'walking',taxi:'driving',car:'driving'}[m]||'transit');
+/* Google's map of China uses the Chinese GCJ-02 grid, so shift our GPS (WGS-84) points to match it */
+function gcj(q){const A=6378245,E=.006693421622965943,P=Math.PI,x=q.lon-105,y=q.lat-35;
+ let dl=-100+2*x+3*y+.2*y*y+.1*x*y+.2*Math.sqrt(Math.abs(x))+(20*Math.sin(6*x*P)+20*Math.sin(2*x*P))*2/3+(20*Math.sin(y*P)+40*Math.sin(y/3*P))*2/3+(160*Math.sin(y/12*P)+320*Math.sin(y*P/30))*2/3;
+ let dn=300+x+2*y+.1*x*x+.1*x*y+.1*Math.sqrt(Math.abs(x))+(20*Math.sin(6*x*P)+20*Math.sin(2*x*P))*2/3+(20*Math.sin(x*P)+40*Math.sin(x/3*P))*2/3+(150*Math.sin(x/12*P)+300*Math.sin(x/30*P))*2/3;
+ const r=q.lat/180*P;let m=Math.sin(r);m=1-E*m*m;const s=Math.sqrt(m);
+ return{lat:q.lat+dl*180/((A*(1-E))/(m*s)*P),lon:q.lon+dn*180/(A/s*Math.cos(r)*P)}}
+const ll=q=>{const g=gcj(q);return g.lat.toFixed(5)+','+g.lon.toFixed(5)};
+const gDir=(a,b,m)=>`https://www.google.com/maps/dir/?api=1&origin=${ll(a)}&destination=${ll(b)}&travelmode=${gMode(m)}`;
+const gPlace=(h)=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.name+', Beijing')}`;
+function tripUrl(h){
+ const bus=S.transport==='bus',ci=dateOf(bus?1:0),co=dateOf(bus?S.days-3:S.days-1);
+ return `https://www.trip.com/hotels/list?city=1&keyword=${encodeURIComponent(h.name)}&checkin=${iso(ci)}&checkout=${iso(co)}&adult=${S.adults}&children=${S.kids}`}
+function leg(a,b){
+ const d=km(a,b),sp=b.special||a.special,dest=b.name;
+ if(sp){const back=!b.special,id=back?a.id:b.id;const ab=x=>Object.assign(x,{a,b});
+  if(sp==='wall')return ab({ck:'wall',back,mode:'car',mins:90,steps:[t('wallCar'),t('wallBus')],zh:back?b.zh:b.zh,far:1});
+  if(sp==='badaling')return ab({ck:'bada',back,mode:'sub',mins:90,steps:[t('badaBus'),t('badaCar')],zh:back?b.zh:b.zh,far:1});
+  if(sp==='universal')return ab({ck:'uni',back,mode:'sub',mins:65,steps:[back?t('returnSame'):t('uniSub'),t('uniTaxi')],zh:b.zh,far:1});
+  const tq=taxiOf(d);return ab({ck:'taxi',mode:'taxi',mins:tq.m,taxi:tq,steps:[fill(t('taxiGo'),{d:dest,m:tq.m})],zh:b.zh,far:1})}
+ if(d<=1.2){const m=Math.max(3,Math.round(d*1.3/4.5*60));return{mode:'walk',mins:m,steps:[fill(t('walkOnly'),{m,k:d.toFixed(1),d:dest})],segs:[{t:'walk',p:[a,b]}],a,b}}
+ const tx=taxiOf(d),r=(a.st&&b.st)?subRoute(a.st,b.st):null;
+ const segs=[];
+ if(r){segs.push({t:'walk',p:[a,G(r.startSt)]});r.segs.forEach(g=>{if(g.x)segs.push({t:'walk',p:[G(g.from),G(g.to)]});else segs.push({t:'line',line:g.line,p:g.s.map(G),st:g.s})});segs.push({t:'walk',p:[G(r.endSt),b]})}
+ else segs.push({t:'taxi',p:[a,b]});
+ const hh=H(),subBest=r&&r.mins<=tx.m+((hh&&hh.mnt<400000)?30:15);
+ return{mode:subBest?'sub':'taxi',mins:subBest?r.mins:tx.m,steps:r?subSteps(r,dest,b.exitNote):[],taxi:tx,zh:b.zh,segs,a,b,r};
+}
+
+/* airport <-> hotel: Airport Express to/from Dongzhimen + subway, or taxi */
+function airLeg(toHotel){
+ const hE=hotelEP(),dz={...G('dzm'),name:'Dongzhimen'};
+ const r=toHotel?subRoute([['dzm',0]],hE.st):subRoute(hE.st,[['dzm',0]]);
+ const segs=[];if(r){if(!toHotel)segs.push({t:'walk',p:[hE,G(r.startSt)]});r.segs.forEach(g=>{if(g.x)segs.push({t:'walk',p:[G(g.from),G(g.to)]});else segs.push({t:'line',line:g.line,p:g.s.map(G),st:g.s})});if(toHotel)segs.push({t:'walk',p:[G(r.endSt),hE]})}
+ let steps=r?subSteps(r,toHotel?hE.name:'Dongzhimen',''):[];
+ steps=toHotel?[t('airExp'),...steps.slice(1)]:[...steps.slice(0,-1),t('airExpB')];
+ const ap={lat:40.0799,lon:116.6031};return{air:1,ga:toHotel?ap:hE,gb:toHotel?hE:ap,r,mode:'sub',mins:(r?r.mins:20)+35,steps,taxi:{m:55,f:120},zh:toHotel?hE.zh:'北京首都国际机场',segs,a:toHotel?dz:hE,b:toHotel?hE:dz};
+}
+/* ================= MAPS ================= */
+function mapSvg(segs,a,b,extra){
+ const pts=[];segs.forEach(s=>s.p.forEach(q=>pts.push(q)));(extra||[]).forEach(q=>pts.push(q));
+ let la0=Math.min(...pts.map(q=>q.lat)),la1=Math.max(...pts.map(q=>q.lat)),lo0=Math.min(...pts.map(q=>q.lon)),lo1=Math.max(...pts.map(q=>q.lon));
+ const cl=Math.cos(39.92*Math.PI/180);let dy=Math.max(la1-la0,.006),dx=Math.max((lo1-lo0)*cl,.006);
+ const W=640,Hh=240,pad=46,sc=Math.min((W-2*pad)/dx,(Hh-2*pad)/dy),cy=(la0+la1)/2,cx=(lo0+lo1)/2;
+ const X=q=>W/2+(q.lon-cx)*cl*sc,Y=q=>Hh/2-(q.lat-cy)*sc,P2=q=>`${X(q).toFixed(1)},${Y(q).toFixed(1)}`;
+ let g=`<rect width="${W}" height="${Hh}" class="m-bg"/>`;
+ for(const o of Object.values(LINES)){const s=o.s.map(k=>G(k));if(o.loop)s.push(s[0]);g+=`<polyline points="${s.map(P2).join(' ')}" fill="none" stroke="${o.c}" stroke-opacity=".22" stroke-width="4" stroke-linejoin="round"/>`}
+ const labs=[];
+ segs.forEach(s=>{
+  if(s.t==='line'){g+=`<polyline points="${s.p.map(P2).join(' ')}" fill="none" stroke="${LINES[s.line].c}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;s.p.forEach(q=>g+=`<circle cx="${X(q)}" cy="${Y(q)}" r="4" fill="#fff" stroke="${LINES[s.line].c}" stroke-width="2"/>`);labs.push([s.p[0],STN[s.st[0]][2]],[s.p[s.p.length-1],STN[s.st[s.st.length-1]][2]])}
+  else g+=`<polyline points="${s.p.map(P2).join(' ')}" fill="none" class="${s.t==='walk'?'m-walk':'m-taxi'}"/>`});
+ const seen=new Set(),placed=[];labs.forEach(([q,n])=>{if(seen.has(n))return;seen.add(n);const x=X(q),y=Y(q);let ly=y-9;if(placed.some(([px,py])=>Math.abs(px-x)<120&&Math.abs(py-ly)<16))ly=y+20;placed.push([x,ly]);g+=`<text x="${x+(x>W-150?-8:8)}" y="${ly}" text-anchor="${x>W-150?'end':'start'}" class="m-st">${esc(n)}</text>`});
+ if(a)g+=`<circle cx="${X(a)}" cy="${Y(a)}" r="8" class="m-a"/>`;
+ if(b)g+=`<circle cx="${X(b)}" cy="${Y(b)}" r="8" class="m-b"/>`;
+ return `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Route map">${g}</svg>`;
+}
+function hotelsMap(){
+ const key=['tiananmen','forbidden','templeheaven','qianmen','hutong','wangfujing','beihai'].map(P);
+ const pts=[...HOTELS,...key];
+ const la0=Math.min(...pts.map(q=>q.lat)),la1=Math.max(...pts.map(q=>q.lat)),lo0=Math.min(...pts.map(q=>q.lon)),lo1=Math.max(...pts.map(q=>q.lon));
+ const cl=Math.cos(39.92*Math.PI/180),W=640,Hh=330,pad=34,dy=la1-la0,dx=(lo1-lo0)*cl,sc=Math.min((W-2*pad)/dx,(Hh-2*pad)/dy),cy=(la0+la1)/2,cx=(lo0+lo1)/2;
+ const X=q=>W/2+(q.lon-cx)*cl*sc,Y=q=>Hh/2-(q.lat-cy)*sc,P2=q=>`${X(q).toFixed(1)},${Y(q).toFixed(1)}`;
+ let g=`<rect width="${W}" height="${Hh}" class="m-bg"/>`;
+ for(const o of Object.values(LINES)){const s=o.s.map(k=>G(k));if(o.loop)s.push(s[0]);g+=`<polyline points="${s.map(P2).join(' ')}" fill="none" stroke="${o.c}" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round"/>`}
+ const SH={tiananmen:['Tiananmen','Тяньаньмэнь'],forbidden:['Forbidden City','Гугун'],templeheaven:['Temple of Heaven','Тэнгэрийн сүм'],qianmen:['Qianmen St','Цяньмэнь'],hutong:['Nanluoguxiang','Наньлогусян'],wangfujing:['Wangfujing','Ванфүжин'],beihai:['Beihai Park','Бэйхай']};
+ key.forEach(p=>{g+=`<circle cx="${X(p)}" cy="${Y(p)}" r="5" class="m-pl"/><text x="${X(p)-9}" y="${Y(p)+4}" text-anchor="end" class="m-st" style="font-weight:600">${esc(SH[p.id][lang==='mn'?1:0])}</text>`});
+ const placed=[];
+ HOTELS.forEach((h,i)=>{let x=X(h),y=Y(h);while(placed.some(([px,py])=>Math.hypot(px-x,py-y)<24))x+=24;if(Math.abs(x-X(h))<1)x+=14;placed.push([x,y]);const on=h.id===S.hotel;
+  g+=`<g class="hpin" data-h="${h.id}" style="cursor:pointer"><line x1="${X(h)}" y1="${Y(h)}" x2="${x}" y2="${y}" stroke="#7a8594" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="${on?12:10}" class="${on?'m-a':'m-h'}"/><text x="${x}" y="${y+4}" text-anchor="middle" class="m-n">${i+1}</text><title>${esc(hName(h))}</title></g>`});
+ return `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Map of hotels and main sights">${g}</svg>`;
+}
+/* ================= RENDER: BUILDER ================= */
+let notice='';
+function renderBasics(){$('start').value=S.start;$('daysO').textContent=S.days;$('adultsO').textContent=S.adults;$('kidsO').textContent=S.kids}
+function renderTrans(){
+ $('trans').innerHTML=Object.entries(R.transports).map(([k,v])=>`<button type="button" class="trb" data-tr="${k}" aria-pressed="${S.transport===k}"><b>${esc(L(v.name))}</b><small>${esc(L(v.dur))}</small></button>`).join('');
+ $('transNote').innerHTML=notice?`<div class="warnbox">${esc(notice)}</div>`:'';
+}
+function renderHotels(){
+ const list=[...HOTELS].sort((x,y)=>x.mnt-y.mnt),o=S.other||{},oh=S.hotel==='other';
+ const stOpts=Object.entries(STN).filter(([k])=>!SAME[k]).sort((x,y)=>x[1][2].localeCompare(y[1][2])).map(([k,s])=>`<option value="${k}" ${o.st===k?'selected':''}>${esc(s[2])} · ${esc(s[3])}</option>`).join('');
+ const bus=S.transport==='bus',ci=dateOf(bus?1:0),co=dateOf(bus?S.days-3:S.days-1);
+ const tripAll=`https://www.trip.com/hotels/list?city=1&checkin=${iso(ci)}&checkout=${iso(co)}&adult=${S.adults}&children=${S.kids}`;
+ $('hotels').innerHTML=`<div class="hmap">${hotelsMap()}</div>
+ <div class="hlist">${list.map((h,i)=>{const on=h.id===S.hotel,s=h.st[0];const line=Object.entries(LINES).filter(([,q])=>q.s.includes(s[0])).map(([l])=>l).join('/');
+  return `<div class="hcard ${on?'on':''}"><span class="hn">${HOTELS.indexOf(h)+1}</span><div><span class="lvl">${esc(t('lvl')[i]||'')}</span><b>${esc(hName(h))}</b><small>${'★'.repeat(h.stars)} · ${esc(L(AREAS[h.area]))}</small><small>${esc(fill(t('walkSt'),{s:STN[s[0]][2],l:line,m:s[1]}))}</small><p>${esc(lang==='mn'?h.mn_n:h.en_n)}</p><p class="hl"><a href="${esc(gPlace(h))}" target="_blank" rel="noopener">${esc(t('gMap'))} ↗</a><a href="${esc(tripUrl(h))}" target="_blank" rel="noopener">${esc(t('tripCom'))} ↗</a></p></div><div class="hp"><b>${esc(fill(t('perNight'),{p:money(h.mnt)}))}</b><button type="button" class="btn small ${on?'':'accent'}" data-h="${h.id}" aria-pressed="${on}">${esc(on?t('chosen'):t('choose'))}</button></div></div>`}).join('')}
+ <div class="hcard other ${oh?'on':''}"><span class="hn">+</span><div><b>${esc(t('oH'))}</b><p>${esc(t('oP'))}</p><p class="hl"><a href="${esc(tripAll)}" target="_blank" rel="noopener">${esc(t('oSearch'))} ↗</a></p>
+  <div class="ohf"><div><label for="oName">${esc(t('oName'))}</label><input id="oName" maxlength="80" value="${esc(o.name||'')}"></div>
+  <div><label for="oSt">${esc(t('oSt'))}</label><select id="oSt"><option value="">${esc(t('oStPick'))}</option>${stOpts}</select></div>
+  <div><label for="oPrice">${esc(t('oPrice'))}</label><input id="oPrice" type="number" inputmode="numeric" min="0" step="1000" value="${esc(o.mnt||'')}"></div></div>
+  <div class="warnbox" id="oWarn" hidden></div></div>
+  <div class="hp"><button type="button" class="btn small ${oh?'':'accent'}" data-other>${esc(oh?t('chosen'):t('oUse'))}</button></div></div></div>
+ <p class="note">${esc(t('perNote'))}. ${esc(fill(t('rooms'),{r:rooms()}))}</p>`;
+}
+function renderRec(){const r=rec();
+ $('recBox').innerHTML=`<b>${esc(t('recH'))}</b><p>${esc(fill(t('recP'),{d:S.days,tr:L(TR().name),s:String(r.s).replace('.5',lang==='mn'?',5':'.5'),a:r.a,b:r.b,e:r.e}))}${S.kids?' '+esc(t('recKids')):''}</p>`;
+ const fl=S.plan.flat().map(P),ne=fl.filter(p=>p.ev).length;$('recShort').textContent=fill(t('recShort'),{a:r.a,b:r.b,e:r.e,n:fl.length-ne,m:ne});
+}
+function renderAll(){
+ const free=i=>{for(let d=0;d<S.days;d++)if(!why(d,i))return d;return -1};
+ $('allList').innerHTML=CATS.map(c=>{const ps=R.places.filter(p=>p.cat===c);if(!ps.length)return '';
+  return `<div class="acat"><h4>${esc(t('cats')[c])} <small>${ps.length}</small></h4><ul>${ps.map(p=>{const inP=S.plan.some(d=>d.includes(p.id)),f=inP?-1:free(p.id);
+   return `<li><div><b>${esc(nm(p))}</b><small>${esc(sizeLabel(p))} · ${esc(nt(p))}</small></div><span class="tag ${TICKET[p.id]?'tk':'fr'}">${esc(tag(p))}</span><button type="button" class="btn small ${inP?'':'outline'}" data-addany="${p.id}" ${inP||f<0?'disabled':''}>${esc(inP?t('added'):f<0?(p.size>=2?t('noFull'):t('noRoom')):t('addAny'))}</button></li>`}).join('')}</ul></div>`}).join('');
+}
+function renderDays(){
+ const tn=travelNotes(),h=H();
+ $('days').innerHTML=S.plan.map((ids,i)=>{
+  const sl=slots(i),c=cap(i),u=used(i);
+  const bars=[...Array(2)].map((_,j)=>`<i class="${j>=c?'no':(u>j?'on':'')}"></i>`).join('')+`<i class="ev ${hasEv(i)?(evUsed(i)?'on':''):'no'}"></i>`;
+  const travel=(tn[i]||[]).map(([s,x])=>`<div class="travel">${s?esc(t('slot')[s])+': ':''}${esc(x)}</div>`).join('');
+  const chips=dayItems(i).map(({p,s})=>`<div class="chip"><span class="sl">${esc(t('slot')[s])}</span><div><b>${esc(nm(p))}</b><small>${esc(sizeLabel(p))} · ${esc(tag(p))} · ${esc(nt(p))}${h&&!p.far?' · '+esc(fill(t('fromHotel'),{k:km(h,p).toFixed(1)})):''}</small></div><button type="button" data-rm="${i}:${p.id}" aria-label="${esc(t('remove'))}: ${esc(nm(p))}">×</button></div>`).join('');
+  let opts='';
+  if(sl){const grp=CATS.map(c=>{const o=R.places.filter(p=>p.cat===c).map(p=>{const w=why(i,p.id);return `<option value="${p.id}" ${w?'disabled':''}>${esc(nm(p))} · ${esc(sizeLabel(p))} · ${esc(tag(p))}${w?' — '+esc(t('why')[w]):''}</option>`}).join('');return o?`<optgroup label="${esc(t('cats')[c])}">${o}</optgroup>`:''}).join('');
+   opts=`<div class="add"><select data-add="${i}" aria-label="${esc(t('add'))}"><option value="">${esc(t('add'))}</option>${grp}</select></div>`}
+  const w=dayWarn(i);
+  return `<div class="day"><div class="dh"><h4><span>${i+1}</span> · ${esc(fmtD(dateOf(i)))}</h4><small>${sl?'':esc(t('travelDay'))}</small></div><div class="bar" aria-hidden="true">${bars}</div>${travel}<div class="chips">${chips||(sl&&!travel?`<p class="empty-day">${esc(t('noPlaces'))}</p>`:'')}</div>${w?`<div class="dw">${esc(w)}</div>`:''}${opts}</div>`;
+ }).join('');
+}
+function renderSummary(){
+ const h=H();
+ $('price').innerHTML=`<span class="eyebrow">${esc(t('sum'))}</span>
+ <div class="sumrow"><b>${esc(L(TR().name))}</b><span>${S.days} ${esc(t('days').toLowerCase())}</span></div>
+ <ul class="sumlist"><li>${esc(fmtD(dateOf(0)))} – ${esc(fmtD(dateOf(S.days-1)))}</li><li>${h?esc(hName(h))+' · '+esc(fill(t('nights'),{n:nights()})):`<span style="color:var(--accent2)">${esc(t('noHotel'))}</span>`}</li><li>${esc(peopleText())}</li><li>${esc(fill(t('sumPlaces'),{n:placesCount()}))}</li></ul>
+ <a class="btn" href="#plan">${esc(t('see'))}</a>
+ <div class="vipmini"><span>${esc(t('vipBtn'))}</span><b>${esc(fill(t('pkFrom'),{p:money(PKG.vip)}))}</b></div>
+ <button class="btn accent" type="button" data-vip style="margin-top:8px">${esc(t('vipBtn'))}</button>`;
+ $('mbar').innerHTML=`<div><small>${esc(L(TR().name))} · ${S.days} ${esc(t('days').toLowerCase())}</small><b>${esc(fill(t('sumPlaces'),{n:placesCount()}))}</b></div><a class="btn small accent" href="#plan">${esc(t('see'))}</a>`;
+}
+
+/* ================= FREE PLAN ================= */
+function freeText(){const tn=travelNotes(),h=H(),out=[`${L(R.from)} → ${L(R.name)} · ${S.days} ${t('days').toLowerCase()} · ${L(TR().name)}`,peopleText(),h?`${t('stay')}: ${hName(h)} (${fill(t('nights'),{n:nights()})})`:'',''];
+ S.plan.forEach((_,i)=>{out.push(`${i+1}. ${fmtD(dateOf(i))}`);(tn[i]||[]).forEach(([s,x])=>out.push(`   ${s?t('slot')[s]+': ':''}${x}`));dayItems(i).forEach(({p,s})=>out.push(`   ${t('slot')[s]}: ${nm(p)}`))});
+ return out.join('\n')}
+let CK={};try{CK=JSON.parse(localStorage.getItem('aylal-chk')||'{}')||{}}catch{}
+function checkGroups(){const c=t('ck'),mo=dateOf(0).getMonth()+1,w=mo===12||mo<=2?'w12':mo<=5?'w3':mo<=8?'w6':'w9';
+ const bk=[...new Set(S.plan.flat())].map(P).filter(p=>p&&p.bk).map(nm);
+ return [['doc',['entry','pass','copies']],['money',['alipay','wechat','cash']],['phone',[ESIM.enabled&&ESIM.url?'esimOurs':'esim','amap','transl']],
+  ['book',['hotel',S.transport==='bus'?'train':'flight',...(bk.length?['bookPl']:[])]],['pack',[w,'plug','shoes']]].map(([g,ids])=>[g,ids.map(id=>[id,id==='bookPl'?fill(c.bookPl,{x:bk.join(', ')}):c[id]])])}
+function checklistHTML(){return `<div class="vbox ckl"><h3>${esc(t('ckH'))}</h3><p class="note">${esc(t('ckP'))}</p>${checkGroups().map(([g,its])=>`<h4>${esc(t('ckG')[g])}</h4><ul>${its.map(([id,x])=>`<li><label><input type="checkbox" data-ck="${id}" ${CK[id]?'checked':''}><span>${esc(x)}</span></label></li>`).join('')}</ul>`).join('')}</div>`}
+const ckText=()=>checkGroups().map(([g,its])=>t('ckG')[g]+':\n'+its.map(([,x])=>'  ☐ '+x).join('\n')).join('\n');
+function previewHTML(){
+ if(!H())return `<div class="vprev"><span class="eyebrow">${esc(t('prH'))}</span><p>${esc(t('prNeed'))}</p><a class="btn small outline" href="#hotelsStep">${esc(t('s3'))}</a></div>`;
+ const keep=X;X={guide:[],car:[]};const m=vipDays();X=keep;
+ let d=m.days.find(d=>d.rows.some(r=>r.k==='leg'&&r.l.segs&&!r.l.far))||m.days.find(d=>d.rows.some(r=>r.k==='leg'));if(!d)return '';
+ const k=d.rows.findIndex(r=>r.k==='leg'&&r.l.segs&&!r.l.far),upto=k>=0?k:d.rows.findIndex(r=>r.k==='leg');
+ const shown=d.rows.slice(0,upto+1).map(r=>{const cs=r.c&&r.c.y?`<span class="cost"><b>${esc(both(r.c.y))}</b><small>${esc(r.c.d)}</small></span>`:'';
+  if(r.k==='leg')return `<li><time>${hm(r.tm)}</time><div>${legHTML(r)}${cs}</div></li>`;
+  if(r.k==='visit')return `<li><time>${hm(r.tm)}</time><div class="vv"><b>${esc(nm(r.p))}</b></div></li>`;
+  return `<li><time>${hm(r.tm)}</time><div class="vmeal">${esc(r.x)}${cs}</div></li>`}).join('');
+ const rest=d.rows.slice(upto+1),fake=n=>'█'.repeat(n);
+ const blur=(rest.length?rest:[{tm:d.rows[upto].tm+60},{tm:d.rows[upto].tm+150},{tm:d.rows[upto].tm+240}]).slice(0,5).map((r,j)=>`<li><time>${hm(r.tm)}</time><div>${fake(9+j*3%7)} ${fake(6+j*5%9)} ${fake(11-j%4)}<br><small>${fake(14)} ${fake(8)}</small></div></li>`).join('');
+ return `<div class="vprev"><span class="eyebrow">${esc(t('prH'))}</span><p>${esc(fill(t('prP'),{d:d.i+1}))}</p>
+ <div class="vday"><h4><span>${d.i+1}</span> · ${esc(fmtD(dateOf(d.i)))}</h4><ul>${shown}</ul><ul class="blurred" aria-hidden="true">${blur}</ul>
+ <div class="unlock"><button class="btn accent" type="button" data-vip>${esc(t('prUnlock'))}</button></div></div></div>`;
+}
+const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+function shareURL(){const o=S.other||{};const d={s:S.start,d:S.days,a:S.adults,k:S.kids,t:S.transport,h:S.hotel,p:S.plan};if(S.hotel==='other')d.o=[o.name,o.st,o.mnt||''];
+ let base;try{base=location.href.split('#')[0]}catch{base=''}return base+'#p='+b64e(JSON.stringify(d))}
+function loadShared(){let h='';try{h=location.hash||''}catch{}const m=h.match(/^#p=([\w-]+)$/);if(!m)return false;
+ try{const d=JSON.parse(b64d(m[1])),ids=new Set(R.places.map(p=>p.id));
+  if(/^\d{4}-\d\d-\d\d$/.test(d.s))S.start=d.s;S.days=Math.max(1,Math.min(21,d.d|0));S.adults=Math.max(1,Math.min(9,d.a|0));S.kids=Math.max(0,Math.min(9,d.k|0));
+  if(R.transports[d.t])S.transport=d.t;
+  if(d.h==='other'&&Array.isArray(d.o)&&STN[d.o[1]]){S.other={name:String(d.o[0]||'').slice(0,80),st:d.o[1],mnt:Math.max(0,+d.o[2]||0)||''};S.hotel='other'}else S.hotel=HOTELS.some(x=>x.id===d.h)?d.h:'';
+  S.plan=Array.from({length:S.days},(_,i)=>Array.isArray(d.p&&d.p[i])?d.p[i].filter(id=>ids.has(id)):[]);
+  try{history.replaceState(null,'',location.pathname+location.search)}catch{}return true}catch{return false}}
+/* ===== "Describe your trip" (Claude) ===== */
+function aiCatalog(){const tr=Object.fromEntries(Object.entries(R.transports).map(([k,v])=>[k,{name:v.name.en,minDays:v.start.length+v.end.length}]));
+ return{transports:tr,hotels:HOTELS.map(h=>({id:h.id,name:h.name,stars:h.stars,area:h.area,mntPerNight:h.mnt})),
+  stations:Object.fromEntries(Object.entries(STN).filter(([k])=>!SAME[k]).map(([k,s])=>[k,s[2]])),
+  places:R.places.map(p=>({id:p.id,name:p.en,cat:p.cat,size:p.ev?'evening':p.size,...(p.closed?{closed:p.closed}:{}),...(p.months?{months:p.months}:{}),...(p.far?{far:1}:{})}))}}
+function applyAI(d){const ids=new Set(R.places.map(p=>p.id)),today=iso(new Date());
+ if(R.transports[d.transport])S.transport=d.transport;
+ if(/^\d{4}-\d\d-\d\d$/.test(d.start||'')&&d.start>=today)S.start=d.start;
+ const n=parseInt(d.days,10);if(n>=1&&n<=21)S.days=n;if(S.days<minDays())S.days=minDays();
+ const ad=parseInt(d.adults,10),kd=parseInt(d.kids,10);if(ad>=1&&ad<=9)S.adults=ad;if(kd>=0&&kd<=9)S.kids=kd;
+ const o=d.other||{};
+ if(d.hotel==='other'&&o.name&&STN[o.st]){S.other={name:String(o.name).slice(0,80),st:o.st,mnt:Math.max(0,Math.round(+o.mnt||0))||''};S.hotel='other'}
+ else if(HOTELS.some(h=>h.id===d.hotel))S.hotel=d.hotel;
+ const seen=new Set();S.plan=Array.from({length:S.days},(_,i)=>(Array.isArray(d.plan&&d.plan[i])?d.plan[i]:[]).filter(id=>ids.has(id)&&!seen.has(id)&&seen.add(id)));
+ fixPlan();if(S.plan.every(x=>!x.length))suggest();
+ S.plan=S.plan.map(x=>[...x.filter(id=>!P(id).ev),...x.filter(id=>P(id).ev)])}
+const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+const KW=[['wall',/great wall|цагаан хэрэм|mutianyu|badaling/],['fun',/kid|child|children|famil|zoo|animal|panda|aquarium|amusement|universal|water ?park|хүүхд|хүүхэд|амьтан|панда|аквариум|парк|гэр бүл/],['mall',/shop|mall|market|дэлгүүр|худалдаа|зах|молл/],
+ ['history',/histor|palace|temple|culture|түүх|ордон|сүм|соёл/],['museum',/museum|музей/],['evening',/night|show|acrobat|орой|үзвэр|шоу|акробат/],['relax',/spa|bath|relax|спа|рашаан|амрах/],['park',/park|nature|garden|цэцэрлэг|байгаль/]];
+function localPlan(txt){const s=txt.toLowerCase(),got=[],qs=[],w=t('lpWhat');let m;
+ if((m=s.match(/(\d{1,2})\s*(days?|хоног|өдөр|хоногоор)/))){const n=+m[1];if(n>=1&&n<=21){S.days=n;got.push(fill(w.days,{n}))}}
+ if(/train|bus|галт тэр[эе]?г|автобус|эрээн|замын-үүд|zamiin|erlian/.test(s)){S.transport='bus';got.push(w.bus)}else if(/fly|flight|plane|онгоц|нислэг/.test(s)){S.transport='flight';got.push(w.fl)}
+ if(S.days<minDays())S.days=minDays();
+ let ad=null,kd=null;
+ if((m=s.match(/(\d)\s*(adults?|grown|том хүн|насанд|эцэг эх)/)))ad=+m[1];else if(/couple|хоёулаа|хосоороо|бид хоёр/.test(s))ad=2;
+ if((m=s.match(/(\d)\s*(kids?|child(ren)?|хүүхэд|хүүхдүүд)/)))kd=+m[1];else if(/kid|child|хүүхэд|хүү|охин/.test(s))kd=1;
+ if((m=s.match(/(\d)\s*(people|persons|хүн)(?! хүүхэд)/))&&ad===null)ad=Math.max(1,+m[1]-(kd||0));
+ if(ad!==null&&kd===null)kd=0;if(ad!==null&&ad>=1&&ad<=9){S.adults=ad;got.push(fill(w.ad,{n:ad}))}if(kd!==null&&kd<=9){S.kids=kd;if(kd)got.push(fill(kd===1?w.kd1:w.kd,{n:kd}))}
+ if(ad===null&&kd===null)qs.push(t('lpQPeople'));
+ let mo=null;if((m=s.match(/(\d{1,2})\s*-?\s*(р|дүгээр|дугаар)?\s*сар/)))mo=+m[1];else{for(const[k,v]of Object.entries(MON))if(new RegExp('\\b'+k).test(s)){mo=v;break}}
+ if(mo>=1&&mo<=12){const now=new Date(),y=(mo<now.getMonth()+1||(mo===now.getMonth()+1&&now.getDate()>20))?now.getFullYear()+1:now.getFullYear();let d=new Date(y,mo-1,10);if(d<new Date(now.getTime()+7*864e5))d=new Date(now.getTime()+7*864e5);S.start=iso(d);got.push(fill(w.mo,{m:lang==='mn'?mo:d.toLocaleString('en',{month:'long'})}))}else qs.unshift(t('lpQDates'));
+ if(/cheap|budget|hostel|хямд|хэмнэлттэй/.test(s))S.hotel='pyh';else if(/luxur|5.?star|premium|тансаг|5 од/.test(s))S.hotel='hilton';else if(!H()||/mid|4.?star|дунд/.test(s))S.hotel='novotel';
+ const cats=KW.filter(([,re])=>re.test(s)).map(([c])=>c);
+ if(cats.length)got.push(fill(w.likes,{c:cats.map(c=>t('cats')[c].toLowerCase()).join(', ')}));
+ const base=S.kids?R.suggest.kids:R.suggest.comfort,ranked=[...R.places.filter(p=>cats.includes(p.cat)).map(p=>p.id),...base,...R.places.map(p=>p.id)];
+ S.plan=Array.from({length:S.days},()=>[]);fixPlan();suggest([...new Set(ranked)]);
+ if(cats.includes('wall')&&!S.plan.flat().some(id=>P(id).cat==='wall'))qs.push(t('lpNoWall'));
+ return{reply:fill(t('lpDone'),{x:got.join(', ')||'—'}),questions:qs}}
+let aiOn=false;
+async function aiInit(){try{const r=await fetch('/api/ai-plan');if(!r.ok)return;const j=await r.json();aiOn=!!j.enabled}catch{}}
+async function aiRun(){const txt=$('aiText').value.trim(),st=$('aiSt'),btn=$('aiGo');
+ if(txt.length<5){st.className='status err';st.textContent=t('aiShort');return}
+ st.className='status';st.textContent=t('aiBusy');btn.disabled=true;
+ const show=j=>{const qs=(j.questions||[]).filter(Boolean);st.className='status ok';st.innerHTML=`<b>${esc(t('aiDone'))}</b>${j.reply?`<p>${esc(j.reply)}</p>`:''}${qs.length?`<p>${esc(t('aiQ'))}</p><ul>${qs.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`:''}`};
+ if(!aiOn){const j=localPlan(txt);update();show(j);btn.disabled=false;return}
+ try{const r=await fetch('/api/ai-plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:txt,lang,today:iso(new Date()),catalog:aiCatalog()})});
+  if(r.status===429){st.className='status err';st.textContent=t('aiLimit');return}
+  if(!r.ok)throw 0;const j=await r.json();applyAI(j.plan||{});update();show(j)}
+ catch{const j=localPlan(txt);update();show(j)}
+ finally{btn.disabled=false}}
+function renderPlan(){
+ const tn=travelNotes(),h=H();
+ const days=S.plan.map((_,i)=>{const items=[...(tn[i]||[]).map(([s,x])=>({s:s||'',x,tv:1})),...dayItems(i).map(({p,s})=>({s,x:nm(p)}))];const ord={'':0,M:1,A:2,E:3};items.sort((a,b)=>ord[a.s]-ord[b.s]);
+  return `<div class="pday"><div class="n">${String(i+1).padStart(2,'0')}<small>${esc(fmtD(dateOf(i)))}</small></div><ul>${items.map(o=>`<li class="${o.tv?'tv':''}"><span>${esc(o.s?t('slot')[o.s]:t('travelDay'))}</span><span>${esc(o.x)}</span></li>`).join('')||`<li><span></span><span>${esc(t('noPlaces'))}</span></li>`}</ul></div>`}).join('');
+ $('planOut').innerHTML=`<div class="plan-top"><div><span class="eyebrow">${esc(t('planEye'))}</span><h2>${esc(t('planH'))}</h2></div><div class="ptools"><button class="btn accent small" type="button" id="share">${esc(t('shareBtn'))}</button><button class="btn outline small" type="button" id="copy">${esc(t('copy'))}</button></div></div><div class="status" id="shareSt" role="status"></div>
+ <div class="pmeta"><span>${esc(fmtD(dateOf(0)))} – ${esc(fmtD(dateOf(S.days-1)))}</span><span>${esc(peopleText())}</span><span>${esc(L(TR().name))}</span>${h?`<span>${esc(hName(h))}</span>`:''}</div>
+ <div class="pgrid"><div>${days}</div><div class="side">
+  <div class="box"><h3>${esc(t('getThere'))}</h3><p><b>${esc(L(TR().name))}</b> · ${esc(L(TR().dur))}</p></div>
+  <div class="box"><h3>${esc(t('stay'))}</h3>${h?`<p><b>${esc(hName(h))}</b> · ${'★'.repeat(h.stars)}</p><p class="note">${esc(h.other?fill(t('oNear'),{s:STN[h.st[0][0]][2]}):L(AREAS[h.area]))}${h.mnt?' · '+esc(fill(t('perNight'),{p:money(h.mnt)})):''} · ${esc(fill(t('nights'),{n:nights()}))}</p>`:`<p><a href="#hotelsStep">${esc(t('noHotel'))}</a></p>`}</div>
+  <div class="box"><h3>${esc(t('food'))}</h3><ul>${[...L(MEALS.lunch),...L(MEALS.dinner)].slice(0,5).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="note">${esc(t('foodNote'))}</p></div>
+  <div class="box"><h3>${esc(t('tips'))}</h3><ul>${L(R.tips).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+ </div></div>
+ <div class="pcheck">${checklistHTML()}</div>
+ ${previewHTML()}
+ <div class="upsell"><div><span class="eyebrow">${esc(t('upEye'))}</span><h3>${esc(t('upH'))}</h3><p>${esc(t('upP'))}</p></div><div class="pr"><b>${esc(money(PKG.vip))}</b><small>${esc(fill(t('pkOr'),{p:money(PKG.support)}))}</small><button class="btn accent" type="button" data-vip>${esc(t('vipBtn'))} <span aria-hidden="true">↗</span></button></div></div>`;
+ $('share').onclick=async()=>{const u=shareURL(),st=$('shareSt');try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:'Amaraya',url:u});return}await navigator.clipboard.writeText(u);st.className='status';st.textContent=t('shareOk')}catch(e){if(e&&e.name==='AbortError')return;st.className='status';st.innerHTML=esc(t('shareFail'))+' <input readonly class="shareurl" value="'+esc(u)+'">'}};
+ $('copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(freeText());b.textContent=t('copied')}catch{b.textContent=t('copyFail')}setTimeout(()=>b.textContent=t('copy'),1800)};
+}
+function renderStatic(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll('[data-i]').forEach(el=>{const v=t(el.dataset.i);if(typeof v==='string')el.textContent=v});
+ document.querySelectorAll('[data-ph]').forEach(el=>{el.placeholder=t(el.dataset.ph)});
+ document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
+ $('cmpBody').innerHTML=t('vRows').map(([a,f,v,s])=>`<tr><td>${esc(a)}</td><td class="${f?'':'no'}">${esc(f||'—')}</td><td>${esc(v)}</td><td>${esc(s)}</td></tr>`).join('');
+ $('fees').innerHTML=`<div class="pk"><span><b>${esc(t('pkVip'))}</b><small>${esc(t('pkVipD'))}</small></span><em>${esc(money(PKG.vip))}</em><button class="btn accent" type="button" data-vip="vip">${esc(t('pkVip'))}</button></div><div class="pk"><span><b>${esc(t('pkSup'))}</b><small>${esc(t('pkSupD'))}</small></span><em>${esc(money(PKG.support))}</em><button class="btn" type="button" data-vip="support">${esc(t('pkSup'))}</button></div><p>${esc(t('vNote'))}</p>`;
+ $('faqList').innerHTML=t('faq').map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+}
+function update(){
+ if(S.days<minDays()){notice=fill(t('tooShort'),{t:L(TR().name),n:minDays()});S.days=minDays()}
+ if(fixPlan())notice=t('dropped');
+ renderBasics();renderTrans();renderRec();renderHotels();renderAll();renderDays();renderSummary();renderPlan();save();notice='';
+}
+
+/* ================= PRICES (VIP only, estimates) ================= */
+const TICKET={prince:40,capitalmus:0,aquarium:175,happyvalley:299,watercube:260,icerink:60,spa:350,panjiayuan:0,sanlitun:0,tiananmen:0,forbidden:60,jingshan:2,beihai:10,templeheaven:34,summer:60,lama:25,mutianyu:185,badaling:40,hutong:0,qianmen:0,nmuseum:0,science:30,olympic:50,zoo:20,universal:600,d798:0,silk:0,acro:280,wangfujing:0,houhai:0};
+const MEALP={B:15,L:35,D:50};
+const ppl=()=>S.adults+S.kids,cars=()=>Math.ceil(ppl()/4);
+const yen=n=>`¥${Math.round(n).toLocaleString('en-US')}`,both=n=>`${yen(n)} (≈ ${money(n*CFG.cnyMnt)})`;
+function fareOf(r){if(!r)return 3;let k=0;r.segs.forEach(g=>{if(g.x)return;for(let j=1;j<g.s.length;j++)k+=km(G(g.s[j-1]),G(g.s[j]))});k*=1.1;return k<=6?3:k<=12?4:k<=22?5:k<=32?6:6+Math.ceil((k-32)/20)}
+const perP=(p,n)=>fill(t('cPer'),{p:yen(p),n}),perC=(p,c)=>fill(t('cCar'),{p:yen(p),c});
+function priceRow(r){
+ const n=ppl(),c=cars(),A=S.adults,K=S.kids;
+ if(r.k==='visit'){const p=TICKET[r.p.id]||0;if(!p)return{y:0,d:t('cFree')};const y=p*A+p*.5*K;return{y,d:K?fill(t('cTk'),{a:yen(p),n:A,k:yen(p*.5),m:K}):fill(t('cAd'),{a:yen(p),n:A})}}
+ if(r.k==='meal'){const p=r.pp||MEALP[r.meal];return{alt:r.meal==='D'&&!r.pp?t('cDinAlt'):'',y:p*A+p*.6*K,d:K?fill(t('cTk'),{a:yen(p),n:A,k:yen(p*.6),m:K}):fill(t('cAd'),{a:yen(p),n:A})}}
+ if(r.k==='tv')return r.cost||null;
+ if(r.k!=='leg')return null;
+ const l=r.l;
+ if(l.mode==='walk')return{y:0,d:t('cFree')};if(l.ck==='drv')return{y:0,d:t('cDrv')};
+ if(l.air){const f=25+fareOf(l.r);return{y:f*n,d:perP(f,n),alt:fill(t('cAltTaxi'),{p:perC(120,c)})}}
+ if(l.ck==='wall'){if(l.back)return{y:0,d:t('cInc')};return{y:800*c,d:perC(800,c)+' · '+t('cDay')}}
+ if(l.ck==='bada')return{y:15*n,d:perP(15,n),alt:fill(t('cAltCar'),{p:perC(800,c)})};
+ if(l.ck==='uni')return{y:7*n,d:perP(7,n),alt:fill(t('cAltTaxi'),{p:perC(150,c)})};
+ if(l.ck==='798')return{y:45*c,d:perC(45,c)};
+ if(l.ck==='bustaxi')return{y:60*c,d:perC(60,c)};
+ const sub=fareOf(l.r),tx=l.taxi?l.taxi.f:30;
+ if(l.mode==='sub')return{y:sub*n,d:perP(sub,n),alt:fill(t('cAltTaxi'),{p:perC(tx,c)})};
+ return{y:tx*c,d:perC(tx,c),alt:l.r?fill(t('cAltSub'),{p:perP(sub,n)}):''};
+}
+function tripCosts(m){
+ const h=H(),A=S.adults,K=S.kids,tr=TR(),cat={local:0,tickets:0,food:0};
+ cat.travel=0;m.days.forEach(d=>d.rows.forEach(r=>{if(!r.c)return;if(r.k==='tv')cat.travel+=r.c.y;else if(r.k==='leg')cat.local+=r.c.y;else if(r.k==='visit')cat.tickets+=r.c.y;else if(r.k==='meal')cat.food+=r.c.y}));
+ const rows=[(S.transport==='bus'?[fill(t('cTr'),{t:L(tr.name)}),cat.travel*CFG.cnyMnt,fill(t('cTrBus'),{tr:money(88000*2),b:yen(100),bu:yen(440),n:A+K})]:[fill(t('cTr'),{t:L(tr.name)}),tr.mntPP*(A+K*.75),fill(t('cTrD'),{p:money(tr.mntPP),n:A})+(K?' + '+fill(t('cKids'),{p:money(tr.mntPP*.75),m:K}):'')]),
+  (h.mnt?[t('cHotel'),h.mnt*nights()*rooms(),fill(t('cHotelD'),{p:money(h.mnt),n:nights(),r:rooms()})]:[t('cHotel'),0,t('cHotelNA')]),
+  [t('cLocal'),cat.local*CFG.cnyMnt,yen(cat.local)],[t('cTickets'),cat.tickets*CFG.cnyMnt,yen(cat.tickets)],[t('cFood'),cat.food*CFG.cnyMnt,yen(cat.food)]];
+ if(X.guide.length||X.car.length)rows.push([t('cGuideCar'),0,t('cGuideCarD')]);
+ const total=rows.reduce((s,r)=>s+r[1],0);return{rows,total,pp:total/(A+K)};
+}
+/* ================= VIP PLAN ================= */
+const DUR=p=>p.ev?90:p.size===.5?90:p.size===1?(p.id==='forbidden'?210:150):p.size===1.5?240:300;
+/* which meals happen on day i, with time and (for travel days) the text */
+function mealPlan(i,n){
+ const B=[7*60+45],L=[12*60+30],D=[18*60+30];
+ if(S.transport==='flight'){if(i===0)return{L:[13*60],D};if(i===n-1)return{B,L:[13*60+45,t('mealAir'),70]};return{B,L,D}}
+ if(i===0)return{D:[18*60+30,t('mealTrain'),30]};
+ if(i===1)return{B:[7*60+40,t('mealZU'),15],L:[12*60],D:[19*60,t('mealBus'),30]};
+ if(i===n-3)return{B,L,D:[19*60,t('mealBus'),30]};
+ if(i===n-2)return{B:[7*60,t('mealErB'),15],L:[13*60,t('mealZUL'),35],D:[19*60,t('mealTrain'),30]};
+ if(i===n-1)return{B:[8*60,t('mealTrB'),15]};
+ if(i===2)return{L:[13*60+30],D};
+ return{B,L,D}}
+function carLeg(l){const tx=l.taxi||taxiOf(km(l.a||G('wfj'),l.b||G('wfj')));return{ck:'drv',mode:'car',mins:l.ck==='wall'||l.ck==='bada'?90:l.ck==='uni'?60:tx.m,steps:[t('carStep')],zh:l.zh,a:l.a,b:l.b,ga:l.ga,gb:l.gb,far:1}}
+function vipDays(){
+ const tn=travelNotes(),n=S.days,hE=hotelEP(),hn=hE.name,lunchL=L(MEALS.lunch),dinL=L(MEALS.dinner);let li=0,di=0;
+ const days=[];
+ for(let i=0;i<n;i++){
+  const rows=[],sl=slots(i),it=dayItems(i);let tm=8*60+30,cur=hE,lunch=false;
+  const addLeg=(a,b,title,at)=>{let l=leg(a,b);if(isCar(i)&&l.mode!=='walk')l=carLeg(l);rows.push({k:'leg',tm:at,title,l});return l.mins};
+  if(isGuide(i))rows.push({k:'tv',tm:8*60+15,x:t('gMeet'),cost:{y:0,d:t('cGuideCarD')}});
+  if(isCar(i))rows.push({k:'tv',tm:8*60+20,x:t('carPick'),cost:{y:0,d:t('cGuideCarD')}});
+  /* travel parts at the start of the day */
+  if(S.transport==='flight'&&i===0){rows.push({k:'tv',tm:8*60,x:t('flyOut')},{k:'tv',tm:10*60+15,x:t('land')});
+   rows.push({k:'leg',tm:11*60,title:fill(t('airport'),{h:hn}),l:airLeg(true)},{k:'tv',tm:12*60+30,x:t('checkIn')});tm=13*60+45}
+  if(S.transport==='bus'){
+   if(i===0)rows.push({k:'tv',tm:16*60,x:t('bt0')},{k:'tv',tm:16*60+40,x:t('bt1'),cost:{y:88000/CFG.cnyMnt*ppl(),m:1,d:fill(t('cTrainD'),{n:ppl()})}});
+   if(i===1)rows.push({k:'tv',tm:7*60+20,x:t('bt2')},{k:'tv',tm:8*60,x:t('bt3'),cost:{y:50*ppl(),d:perP(50,ppl())}},{k:'meal',meal:'L',pp:35,tm:12*60,x:t('lunch')+': '+t('erlianLunch')},{k:'tv',tm:14*60,x:t('bt4'),cost:{y:220*ppl(),d:perP(220,ppl())}});
+   if(i===2){rows.push({k:'leg',tm:2*60,title:fill(t('busArr'),{h:hn}),l:{ck:'bustaxi',mode:'taxi',mins:40,steps:[t('busArrS')],zh:hE.zh,far:1}},{k:'tv',tm:2*60+45,x:t('bt5')});tm=13*60}
+   if(i===n-2)rows.push({k:'tv',tm:3*60,x:t('bt7')},{k:'tv',tm:8*60,x:t('bt8'),cost:{y:50*ppl(),d:perP(50,ppl())}},{k:'tv',tm:18*60+5,x:t('bt9'),cost:{y:88000/CFG.cnyMnt*ppl(),m:1,d:fill(t('cTrainD'),{n:ppl()})}});
+   if(i===n-1)rows.push({k:'tv',tm:9*60+20,x:t('bt10')})}
+  /* daytime visits */
+  for(const {p} of it.filter(o=>!o.p.ev)){
+   const to=placeEP(p);
+   if(p.far)tm=Math.min(tm,7*60+30);
+   const lm=addLeg(cur,to,`${cur.name} → ${to.name}`,tm);tm+=lm;
+   rows.push({k:'visit',tm,end:tm+DUR(p),p});if(p.size>=2&&!p.far&&!lunch){rows.push({k:'meal',meal:'L',tm:tm+180,x:t('lunch')+': '+t('lunchIn')});lunch=true}tm+=DUR(p);
+   if(p.far){rows.push({k:'meal',meal:'L',tm:tm-120,x:t('lunch')+': '+lunchL[li++%lunchL.length]});const bm=addLeg(afterEP(p),hE,fill(t('back'),{h:hn}),tm);tm+=bm;cur=hE;lunch=true;continue}
+   cur=afterEP(p);
+   if(!lunch&&tm>=11*60+45&&tm<=15*60){rows.push({k:'meal',meal:'L',tm,x:t('lunch')+': '+lunchL[li++%lunchL.length]});tm+=60;lunch=true}
+  }
+  /* free time idea */
+  if(sl.includes('M')&&sl.includes('A')&&cap(i)-used(i)>=.5&&i>0&&i<n-1&&it.length){
+   const ideas=R.places.filter(p=>!p.far&&!p.ev&&!S.plan.flat().includes(p.id)&&!(p.closed||[]).includes(wd(i))&&km(cur,p)<4).slice(0,2).map(nm);
+   if(ideas.length)rows.push({k:'free',tm,x:t('freeT')+': '+ideas.join(', ')})}
+  /* evening */
+  const ev=it.find(o=>o.p.ev);
+  if(S.transport==='flight'&&i===n-1){if(!cur.hotel&&it.length){tm+=addLeg(cur,hE,fill(t('back'),{h:hn}),tm)}
+   rows.push({k:'leg',tm:Math.max(tm,12*60+15),title:fill(t('toAirport'),{h:hn}),l:airLeg(false)},{k:'tv',tm:15*60,x:t('flyHome')})}
+  else if(S.transport==='bus'&&i===n-3){if(!cur.hotel&&it.length)tm+=addLeg(cur,hE,fill(t('back'),{h:hn}),tm);
+   rows.push({k:'tv',tm:Math.max(tm,12*60),x:t('checkOut')},{k:'leg',tm:Math.max(tm+15,14*60+15),title:fill(t('busDep'),{h:hn}),l:{ck:'bustaxi',mode:'taxi',mins:40,steps:[t('busDepS')],zh:'长途汽车站（请看车票）',far:1}},{k:'tv',tm:16*60,x:t('bt6'),cost:{y:220*ppl(),d:perP(220,ppl())}})}
+  else if(ev){const to=placeEP(ev.p);const pre=leg(cur,to);
+   if(it.length>1||cur.hotel===undefined){rows.push({k:'meal',meal:'D',tm:Math.max(tm,17*60+15),x:t('dinner')+': '+dinL[di++%dinL.length]})}
+   const at=Math.max(tm+60,19*60-pre.mins-10);rows.push({k:'leg',tm:at,title:`${cur.name} → ${to.name}`,l:pre});rows.push({k:'visit',tm:at+pre.mins,end:at+pre.mins+90,p:ev.p});
+   addLeg(to,hE,fill(t('back'),{h:hn}),at+pre.mins+90)}
+  else if(it.length&&!(S.transport==='bus'&&(i<2||i>=n-2))){rows.push({k:'meal',meal:'D',tm:Math.max(tm,18*60),x:t('dinner')+': '+dinL[di++%dinL.length]});if(!cur.hotel)addLeg(cur,hE,fill(t('back'),{h:hn}),Math.max(tm,18*60)+75)}
+  /* every meal of the day gets a row (and a cost), whatever the schedule */
+  const MS=mealPlan(i,n),need=Object.keys(MS);
+  for(let k=rows.length-1;k>=0;k--)if(rows[k].k==='meal'&&!need.includes(rows[k].meal))rows.splice(k,1);
+  const have=new Set(rows.filter(r=>r.k==='meal').map(r=>r.meal));
+  const first=Math.min(...rows.filter(r=>r.k!=='meal').map(r=>r.tm),24*60);
+  need.forEach(m=>{if(have.has(m))return;let[tmm,x,pp]=MS[m];if(m==='B'&&!x&&first<tmm+30)tmm=Math.max(6*60,first-30);rows.push({k:'meal',meal:m,pp,tm:tmm,x:x||(m==='B'?t('breakfast'):m==='L'?t('lunch')+': '+lunchL[li++%lunchL.length]:t('dinner')+': '+dinL[di++%dinL.length])})});
+  {const fl=rows.filter(r=>r.k==='leg').map(r=>r.tm);if(fl.length)rows.forEach(r=>{if(r.k==='tv'&&(r.x===t('carPick')||r.x===t('gMeet')))r.tm=Math.min(...fl)-(r.x===t('carPick')?5:10)})}
+  rows.forEach(r=>r.c=priceRow(r));
+  rows.sort((a,b)=>a.tm-b.tm);
+  days.push({i,rows,sub:rows.reduce((s,r)=>s+(r.c?r.c.y:0),0)});
+ }
+ const books=[];S.plan.forEach((ids,i)=>ids.forEach(id=>{const p=P(id);if(bkn(p)){const d=dateOf(i);d.setDate(d.getDate()-(id==='forbidden'?7:3));books.push({x:nm(p),when:fmtD(d),tip:bkn(p)})}}));
+ return {days,books};
+}
+function legHTML(r){
+ const l=r.l,mode={sub:t('mSub'),walk:t('mWalk'),taxi:t('mTaxi'),car:t('mCar')}[l.mode];
+ const tx=l.taxi&&l.mode!=='taxi'?`<p class="alt"><b>${esc(t('alt'))}:</b> ${esc(t('mTaxi'))} — ${esc(fill(t('taxiL'),l.taxi))}</p>`:'';
+ const txMain=l.mode==='taxi'&&l.taxi?`<p class="alt">${esc(fill(t('taxiL'),l.taxi))}</p>`:'';
+ const steps=(l.mode==='taxi'&&l.r)?[]:l.steps;
+ const card=l.zh&&l.mode!=='walk'?`<div class="zh"><small>${esc(t('vpShow'))}</small><b>${esc(l.zh).replace(/\n/g,'<br>')}</b></div>`:'';
+ const svg=l.segs&&!l.far?mapSvg(l.segs,l.a,l.b):'';
+ const map=svg?`<div class="lmap">${svg}</div>`:'';
+ const glink=l.a&&l.b?`<a class="glink" href="${esc(gDir(l.ga||l.a,l.gb||l.b,l.mode))}" target="_blank" rel="noopener">${esc(t('gOpen'))} ↗</a>`:'';
+ return `<div class="vleg"><div class="vlh"><span class="mtag m-${l.mode}">${esc(mode)}</span><b>${esc(r.title)}</b><em>≈ ${l.mins} ${esc(t('min'))}</em></div>${steps.length?`<ol>${steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}${l.mode==='taxi'&&l.r?`<ol><li>${esc(fill(t('taxiL'),l.taxi))}</li></ol><p class="alt"><b>${esc(t('alt'))}:</b> ${esc(t('mSub'))} — ${esc(l.steps.join(' '))}</p>`:''}${txMain&&!l.r?txMain:''}${tx}${card}${map}${glink}</div>`;
+}
+function esimBox(){if(!ESIM.enabled||!ESIM.plans.length||!/^https:\/\//.test(ESIM.url))return '';
+ const ps=[...ESIM.plans].sort((a,b)=>a.days-b.days),p=ps.find(x=>x.days>=S.days)||ps[ps.length-1];
+ return `<div class="vbox esim"><h3>${esc(t('esH'))}</h3><p>${esc(fill(t('esP'),{d:S.days}))}</p><p class="esp"><b>${esc(fill(t('esPlan'),{d:p.days,g:p.gb}))}</b><span>${esc(money(p.mnt))}</span></p><a class="btn accent" href="${esc(ESIM.url)}" target="_blank" rel="noopener">${esc(t('esBuy'))} ↗</a></div>`}
+function vipHTML(order,email,test){
+ const m=vipDays(),h=H();
+ const days=m.days.map(d=>`<div class="vday"><h4><span>${d.i+1}</span> · ${esc(fmtD(dateOf(d.i)))}</h4><ul>${d.rows.map(r=>{
+  const cs=r.c?`<span class="cost"><b>${esc(r.c.y?(r.c.m?money(Math.round(r.c.y*CFG.cnyMnt)):both(r.c.y)):(r.c.d||t('cFree')))}</b>${r.c.y?`<small>${esc(r.c.d)}</small>`:''}${r.c.alt?`<small>${esc(r.c.alt)}</small>`:''}</span>`:'';
+  if(r.k==='leg')return `<li><time>${hm(r.tm)}</time><div>${legHTML(r)}${cs}</div></li>`;
+  if(r.k==='visit')return `<li><time>${hm(r.tm)}</time><div class="vv"><b>${esc(nm(r.p))}</b> <small>${hm(r.tm)}–${hm(r.end)}</small><small>${esc(nt(r.p))}</small>${bkn(r.p)?`<small class="bk">${esc(bkn(r.p))}</small>`:''}${cs}</div></li>`;
+  return `<li><time>${hm(r.tm)}</time><div class="${r.k==='tv'?'vtv':'vmeal'}">${esc(r.x)}${cs}</div></li>`}).join('')}</ul>${d.sub?`<p class="dsub">${esc(t('cDayT'))}: <b>${esc(both(d.sub))}</b></p>`:''}</div>`).join('');
+ const tc=tripCosts(m);
+ const costBox=`<div class="vbox cbox"><h3>${esc(t('cH'))}</h3><table>${tc.rows.map(([n,v,d])=>`<tr><td>${esc(n)}<small>${esc(d)}</small></td><td>${esc(money(v))}</td></tr>`).join('')}<tr class="tot"><td>${esc(t('cTotal'))}<small>${esc(fill(t('cPP'),{p:money(tc.pp)}))}</small></td><td>${esc(money(tc.total))}</td></tr></table><p class="note">${esc(fill(t('cNote'),{r:CFG.cnyMnt}))}</p></div>`;
+ return `<div class="vplan"><span class="eyebrow">${esc(t('vpEye'))} · ${esc(fill(t('vpOrder'),{o:order}))}</span><h2 id="vdTitle">${esc(L(R.from))} → ${esc(L(R.name))}</h2>
+ <p class="sub2">${S.days} ${esc(t('days').toLowerCase())} · ${esc(L(TR().name))} · ${esc(peopleText())}</p>
+ <p class="sent">${esc(fill(test?t('vpTest'):t('vpSent'),{e:email}))}</p>
+ <p class="noprint"><button class="btn small accent" type="button" data-pdf>${esc(t('pdfBtn'))}</button></p>
+ <div class="vbox"><h3>${esc(t('vpHotel'))}</h3><p><b>${esc(hName(h))}</b> · ${'★'.repeat(h.stars)} · ${esc(fill(t('nights'),{n:nights()}))}</p><div class="zh"><small>${esc(t('vpShow'))}</small><b>${esc(h.zh)}<br>${esc(h.addr)}</b></div></div>
+ ${esimBox()}
+ ${costBox}
+ ${days}
+ ${costBox}
+ ${m.books.length?`<div class="vbox"><h3>${esc(t('vpBook'))}</h3><ul>${m.books.map(b=>`<li><b>${esc(b.x)}</b>: ${esc(fill(t('vpBookOn'),{d:b.when}))}. ${esc(b.tip)}</li>`).join('')}</ul></div>`:''}
+ ${checklistHTML()}
+ <div class="vbox"><h3>${esc(t('tips'))}</h3><ul>${L(R.tips).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+ <div class="vbox"><h3>${esc(t('vpSos'))}</h3><p>${esc(t('vpSosT'))}</p></div>
+ <div class="row2 noprint"><button class="btn accent" type="button" id="vpPdf">${esc(t('pdfBtn'))}</button><button class="btn outline" type="button" id="vpCopy">${esc(t('vpCopy'))}</button><button class="btn outline" type="button" id="vClose">${esc(t('vpClose'))}</button></div><p class="note noprint">${esc(t('pdfTip'))}</p></div>`;
+}
+function vipText(order){
+ const m=vipDays(),h=H(),o=[`${t('vpEye')} · ${fill(t('vpOrder'),{o:order})}`,`${L(R.from)} → ${L(R.name)} · ${S.days} ${t('days').toLowerCase()} · ${L(TR().name)} · ${peopleText()}`,'',`${t('vpHotel')}: ${hName(h)} — ${h.zh}, ${h.addr}`,''];
+ m.days.forEach(d=>{o.push(`${d.i+1}. ${fmtD(dateOf(d.i))}`);d.rows.forEach(r=>{
+  const cc=r.c&&r.c.y?`   [${r.c.m?money(Math.round(r.c.y*CFG.cnyMnt)):both(r.c.y)} — ${r.c.d}]`:'';
+  if(r.k==='leg'){o.push(`  ${hm(r.tm)}  ${r.title} (≈${r.l.mins} min)${cc}`);(r.l.steps||[]).forEach((s,k)=>o.push(`         ${k+1}. ${s}`));if(r.l.taxi)o.push(`         ${t('mTaxi')}: ${fill(t('taxiL'),r.l.taxi)}`);if(r.l.zh&&r.l.mode!=='walk')o.push(`         ${t('vpShow')}: ${r.l.zh.replace(/\n/g,' ')}`);if(r.l.a&&r.l.b)o.push(`         ${t('gMap')}: ${gDir(r.l.ga||r.l.a,r.l.gb||r.l.b,r.l.mode)}`)}
+  else if(r.k==='visit')o.push(`  ${hm(r.tm)}–${hm(r.end)}  ${nm(r.p)}${bkn(r.p)?' — '+bkn(r.p):''}${cc}`);
+  else o.push(`  ${hm(r.tm)}  ${r.x}${cc}`)});if(d.sub)o.push(`  ${t('cDayT')}: ${both(d.sub)}`);o.push('')});
+ const tc=tripCosts(m);o.push(t('cH')+':',...tc.rows.map(([n,v,dd])=>`  ${n}: ${money(v)} (${dd})`),`  ${t('cTotal')}: ${money(tc.total)} (${fill(t('cPP'),{p:money(tc.pp)})})`,'  '+fill(t('cNote'),{r:CFG.cnyMnt}),'');
+ if(m.books.length){o.push(t('vpBook')+':');m.books.forEach(b=>o.push(`  - ${b.x}: ${fill(t('vpBookOn'),{d:b.when})}. ${b.tip}`));o.push('')}
+ o.push(t('ckH')+':',ckText(),'',t('tips')+':',...L(R.tips).map(x=>'  - '+x),'',`${t('vpSos')}: ${t('vpSosT')}`);
+ return o.join('\n');
+}
+
+/* ================= VIP PAYMENT ================= */
+const dlg=$('vd'),vin=$('vdIn');let poll=null,payCtrl=null,order=null;
+function printPlan(){const src=document.querySelector('#vdIn .vplan');if(!src)return;let pa=$('printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
+ pa.innerHTML=src.outerHTML;document.body.classList.add('printing');const done=()=>{document.body.classList.remove('printing');pa.innerHTML='';window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>window.print(),50)}
+function closeVip(){X={guide:[],car:[]};clearInterval(poll);poll=null;if(payCtrl)payCtrl.abort();dlg.classList.remove('wide');try{dlg.close()}catch{dlg.removeAttribute('open')}}
+dlg.addEventListener('close',()=>{clearInterval(poll);poll=null;dlg.classList.remove('wide')});
+const safeLink=u=>/^(https:|[a-z][a-z0-9+.-]*:\/\/)/i.test(String(u||''))&&!/^(javascript|data|vbscript):/i.test(String(u));
+const testQR=()=>{let r='';for(let y=0;y<21;y++)for(let x=0;x<21;x++){const f=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);const on=f?((x%6===0||y%6===0||(x>1&&x<5&&y>1&&y<5)||(x>15&&x<19&&y>1&&y<5)||(x>1&&x<5&&y>15&&y<19))):((x*7+y*13+x*y)%5<2);if(on)r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}return `<svg class="tqr" viewBox="-1 -1 23 23" role="img" aria-label="Test QR code"><rect x="-1" y="-1" width="23" height="23" fill="#fff"/><g fill="#3a4656">${r}</g></svg>`};
+const xText=(g,c)=>[g.length?'Guide: '+g.map(i=>'Day '+(i+1)+' ('+iso(dateOf(i))+')').join(', '):'',c.length?'Car: '+c.map(i=>'Day '+(i+1)+' ('+iso(dateOf(i))+')').join(', '):''].filter(Boolean).join(' | ');
+async function openVip(pk){
+ if(!H()){document.getElementById('hotelsStep').scrollIntoView();$('transNote').innerHTML='';const w=$('hotelWarn');w.textContent=t('needHotel');w.hidden=false;return}
+ order=null;dlg.classList.remove('wide');
+ const card=k=>`<label class="pkc"><input type="radio" name="pk" value="${k}" ${k===pk?'checked':''}><span><b>${esc(t(k==='vip'?'pkVip':'pkSup'))} · ${esc(money(PKG[k]))}</b><small>${esc(t(k==='vip'?'pkVipD':'pkSupD'))}</small></span></label>`;
+ X={guide:[],car:[]};
+ const xRow=(k,lbl)=>`<div class="xrow"><b>${esc(t(lbl))}</b><div>${bjDays().map(i=>`<label class="xd"><input type="checkbox" data-x="${k}" value="${i}"><span>${esc(fill(t('xDay'),{n:i+1}))}<small>${esc(fmtD(dateOf(i)))}</small></span></label>`).join('')}</div></div>`;
+ vin.innerHTML=`<form id="ef" class="ef" novalidate><h2 id="vdTitle">${esc(t('pkPick'))}</h2>${card('vip')}${card('support')}
+ <details class="xbox"><summary>${esc(t('xH'))}</summary><p class="sub2">${esc(t('xP'))}</p>${xRow('guide','xGuide')}${xRow('car','xCar')}</details>
+ <div><label for="eMail">${esc(t('eMail'))}</label><input id="eMail" type="email" autocomplete="email" maxlength="120" required></div>
+ <div id="phWrap"><label for="ePh">${esc(t('ePhone'))}</label><input id="ePh" type="tel" autocomplete="tel" maxlength="20" placeholder="+976 9911 2233"></div>
+ <div><label for="eTg">${esc(t('eTg'))}</label><input id="eTg" maxlength="60" placeholder="@username"></div>
+ <p class="sub2">${esc(t('eP2'))}</p><div class="status" id="eSt" role="status"></div>
+ <div class="row2"><button class="btn outline" type="button" id="vCancel">${esc(t('pCancel'))}</button><button class="btn accent" type="submit" id="eGo">${esc(t('ePay'))}</button></div></form>`;
+ try{dlg.showModal()}catch{dlg.setAttribute('open','')}
+ const pkOf=()=>vin.querySelector('input[name=pk]:checked').value,xs=k=>[...vin.querySelectorAll(`input[data-x=${k}]:checked`)].map(c=>+c.value),hasX=()=>xs('guide').length+xs('car').length>0,ph=()=>{$('phWrap').hidden=pkOf()!=='support'&&!hasX()};ph();
+ vin.querySelectorAll('input[data-x]').forEach(c=>c.onchange=ph);
+ vin.querySelectorAll('input[name=pk]').forEach(r=>r.onchange=ph);
+ $('vCancel').onclick=closeVip;$('eMail').focus();
+ $('ef').onsubmit=async e=>{e.preventDefault();
+  const pkg=pkOf(),email=$('eMail').value.trim(),phone=$('ePh').value.trim(),tg=$('eTg').value.trim(),st=$('eSt');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){st.className='status err';st.textContent=t('eNeed');return}
+  if((pkg==='support'||hasX())&&!/^\+?[\d\s-]{6,20}$/.test(phone)){st.className='status err';st.textContent=t('ePhoneNeed');return}
+  st.className='status';st.textContent=t('pBusy');$('eGo').disabled=true;
+  payCtrl=new AbortController();let d=null,test=false;
+  try{const r=await fetch('/api/vip-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({route:'beijing',pkg,email,phone,tg,extras:xText(xs('guide'),xs('car')),days:S.days,tier:hName(H()),mode:S.transport,lang,start:S.start,people:peopleText(),plan:freeText()}),signal:payCtrl.signal});if(!r.ok)throw 0;d=await r.json()}
+  catch(e){if(e?.name==='AbortError')return;test=true;d={orderId:'TEST-'+Date.now().toString(36).toUpperCase().slice(-5),amount:PKG[pkg],invoiceId:''}}
+  order={...d,test,pkg,email,phone,tg,xg:xs('guide'),xc:xs('car')};showPay();
+ };
+}
+function showPay(){
+ const d=order,qr=d.test?testQR():(/^[A-Za-z0-9+/=\s]+$/.test(d.qrImage||'')?`<img alt="QPay QR code" src="data:image/png;base64,${d.qrImage.replace(/\s/g,'')}">`:'');
+ const banks=(d.banks||[]).filter(b=>safeLink(b.link)).map(b=>`<a href="${esc(b.link)}" rel="noopener">${/^https:/.test(b.logo||'')?`<img alt="" src="${esc(b.logo)}" onerror="this.remove()">`:''}${esc(b.name)}</a>`).join('');
+ vin.innerHTML=`<div class="qr">${d.test?`<p class="test">${esc(t('testBanner'))}</p>`:''}<h2 id="vdTitle">${esc(t('pH'))}</h2><p class="sub2">${esc(t('pP'))}</p>${qr}<div class="amt"><span>${esc(t('pOrder'))}<b>${esc(d.orderId)}</b></span><span>${esc(t('pAmount'))}<b>${esc(money(Number(d.amount)||0))}</b></span></div>${/^https:/.test(d.shortUrl||'')?`<a href="${esc(d.shortUrl)}" rel="noopener" style="font-weight:800">${esc(t('pOpen'))} ↗</a>`:''}${banks?`<div class="banks">${banks}</div>`:''}<div class="wait"><i></i>${esc(t('pWait'))}</div><div class="row2" style="justify-content:center;margin-top:16px">${d.test?`<button class="btn accent" type="button" id="simPay">${esc(t('testPay'))}</button>`:''}<button class="btn outline" type="button" id="vCancel">${esc(t('pCancel'))}</button></div></div>`;
+ $('vCancel').onclick=closeVip;
+ if(d.test)$('simPay').onclick=e=>{e.currentTarget.disabled=true;setTimeout(showPlan,700)};
+ else{let n=0;clearInterval(poll);poll=setInterval(async()=>{if(++n>180){clearInterval(poll);return}try{const r=await fetch('/api/vip-status?id='+encodeURIComponent(d.invoiceId));if(!r.ok)return;const s=await r.json();if(s.paid){clearInterval(poll);showPlan()}}catch{}},5000)}
+}
+function showPlan(){
+ X={guide:order.xg||[],car:order.xc||[]};
+ const text=vipText(order.orderId);
+ if(!order.test)fetch('/api/vip-deliver',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:order.orderId,invoiceId:order.invoiceId,extras:xText(X.guide,X.car),pkg:order.pkg,email:order.email,phone:order.phone,tg:order.tg,plan:text,lang})}).catch(()=>{});
+ dlg.classList.add('wide');
+ vin.innerHTML=(order.test?`<p class="test">${esc(t('testBanner'))}</p>`:'')+(order.pkg==='support'?`<p class="supnote">${esc(fill(t('supNote'),{p:order.phone}))}</p>`:'')+(X.guide.length||X.car.length?`<p class="supnote">${esc(fill(t('xNote'),{x:xText(X.guide,X.car)}))}</p>`:'')+vipHTML(order.orderId,order.email,order.test);dlg.scrollTop=0;
+ $('vClose').onclick=closeVip;
+ $('vpCopy').onclick=async ev=>{const b=ev.currentTarget;try{await navigator.clipboard.writeText(text);b.textContent=t('copied')}catch{b.textContent=t('copyFail')}setTimeout(()=>b.textContent=t('vpCopy'),1800)};
+}
+
+/* ================= EVENTS ================= */
+document.addEventListener('click',e=>{
+ const st=e.target.closest('[data-st]');if(st){const k=st.dataset.st,d=+st.dataset.d,lim={days:[minDays(),12],adults:[1,8],kids:[0,6]}[k];S[k]=Math.max(lim[0],Math.min(lim[1],S[k]+d));update();return}
+ const trb=e.target.closest('.trb');if(trb){S.transport=trb.dataset.tr;update();return}
+ const ob=e.target.closest('[data-other]');if(ob){const n=$('oName').value.trim(),st=$('oSt').value,pr=Math.max(0,Math.round(+$('oPrice').value||0));if(!n||!STN[st]){const w=$('oWarn');w.textContent=t('oNeed');w.hidden=false;return}S.other={name:n.slice(0,80),st,mnt:pr||''};S.hotel='other';$('hotelWarn').hidden=true;update();return}
+ const aa=e.target.closest('[data-addany]');if(aa){const id=aa.dataset.addany;for(let d=0;d<S.days;d++)if(!why(d,id)){S.plan[d].push(id);S.plan[d]=[...S.plan[d].filter(x=>!P(x).ev),...S.plan[d].filter(x=>P(x).ev)];break}update();return}
+ const hb=e.target.closest('[data-h]');if(hb){S.hotel=hb.dataset.h;$('hotelWarn').hidden=true;update();return}
+ const af=e.target.closest('[data-area]');if(af){S.area=af.dataset.area;update();return}
+ const rm=e.target.closest('[data-rm]');if(rm){const[i,id]=rm.dataset.rm.split(':');S.plan[+i]=S.plan[+i].filter(x=>x!==id);update();return}
+ {const pb=e.target.closest('#vpPdf,[data-pdf]');if(pb){printPlan();return}}
+ {const vb=e.target.closest('[data-vip]');if(vb){openVip(vb.dataset.vip==='support'?'support':'vip');return}}
+ const lb=e.target.closest('[data-l]');if(lb){lang=lb.dataset.l;try{localStorage.setItem('aylal-lang',lang)}catch{};renderStatic();update()}
+});
+document.addEventListener('change',e=>{const cb=e.target.closest('[data-ck]');if(cb){CK[cb.dataset.ck]=cb.checked;try{localStorage.setItem('aylal-chk',JSON.stringify(CK))}catch{}document.querySelectorAll(`[data-ck="${cb.dataset.ck}"]`).forEach(x=>x.checked=cb.checked);return}
+ const s=e.target.closest('[data-add]');if(s&&s.value){const i=+s.dataset.add,id=s.value;if(!why(i,id)){S.plan[i].push(id);S.plan[i]=[...S.plan[i].filter(x=>!P(x).ev),...S.plan[i].filter(x=>P(x).ev)]}update();const n=document.querySelectorAll('[data-add]')[i];if(n)n.focus()}});
+$('start').addEventListener('change',e=>{if(e.target.value){S.start=e.target.value;update()}});
+$('aiGo').onclick=aiRun;
+$('suggest').onclick=()=>{suggest();update()};
+$('clear').onclick=()=>{S.plan=S.plan.map(()=>[]);update()};
+
+aiInit();
+const fromShare=loadShared();if(fromShare){fixPlan();notice=t('shared')}
+if(!fromShare&&(!S.plan.length||S.plan.every(d=>!d.length))){fixPlan();suggest()}
+renderStatic();update();
+}
+
+</script>
+</body>
+</html>
