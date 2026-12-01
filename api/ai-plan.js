@@ -19,7 +19,7 @@ function allowed(req) {
   return n <= LIMIT();
 }
 
-const SYSTEM = `You are the trip planner of Amaraya, a website for Mongolian travellers going from Ulaanbaatar to Beijing.
+const SYSTEM = `You are the trip planner of Amaraya, a website for Mongolian travellers going from Ulaanbaatar to the destination city named in the request (Beijing if none is named). The rules about the bus below are for Beijing; for other cities follow the extra rules given in the request.
 The customer describes their trip in Mongolian or English. Fill in the trip form using ONLY ids from the catalog.
 Rules:
 - start: YYYY-MM-DD, on or after "today". If they give only a month, pick a sensible start date in that month. If no date at all, use about 30 days after today and ask about dates.
@@ -45,6 +45,7 @@ export default async function handler(req, res) {
   const lang = b.lang === 'mn' ? 'mn' : 'en';
   const today = /^\d{4}-\d\d-\d\d$/.test(b.today || '') ? b.today : new Date().toISOString().slice(0, 10);
   const catalog = JSON.stringify(b.catalog || {});
+  const city = String(b.city || 'Beijing').slice(0, 40), rules = String(b.rules || '').slice(0, 400);
   if (text.length < 5) return res.status(400).json({ error: 'too short' });
   if (catalog.length > 30000) return res.status(400).json({ error: 'catalog too large' });
   if (!allowed(req)) return res.status(429).json({ error: 'daily limit' });
@@ -59,7 +60,7 @@ export default async function handler(req, res) {
         system: SYSTEM,
         messages: [{
           role: 'user',
-          content: `today: ${today}\nsite language: ${lang}\ncatalog: ${catalog}\n\nCustomer's description:\n"""${text}"""`,
+          content: `destination: ${city}\n${rules ? 'extra rules: ' + rules + '\n' : ''}today: ${today}\nsite language: ${lang}\ncatalog: ${catalog}\n\nCustomer's description:\n"""${text}"""`,
         }],
       }),
     });
