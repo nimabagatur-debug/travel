@@ -29,10 +29,11 @@ Rules:
 - hotel: a catalog hotel id matching their budget/area, or "other" with other.name and other.st (a station id near the hotel they named) and other.mnt (price per night in MNT, or 0). If unknown, choose the mid-range hotel.
 - interests: pick the places that match what they say. Prefer the categories they mention; with kids prefer the "fun" category. Do not exceed what fits: about 2 half-day places per full day, 1 evening place per day ("ev" places), size 2 = a full day. The first and last days of a flight trip are half days. On a bus trip, the first two and last two days are travel days with no places, day 3 is only an afternoon, and the day the bus leaves Beijing is only a morning. Respect "closed" weekdays (0=Sunday) and "months" where given.
 - plan: an array with exactly "days" entries; each entry is an array of place ids for that day (empty for travel days).
-- reply: 1-3 short friendly sentences in the customer's language explaining the plan.
+- destination: find the city the customer wants to visit. If it is the current destination, or no city is named, set "switch" and "unsupported" to "". If it is another city in the "routes" list, set "switch" to that route key and leave "plan" empty. If it is a city that is not in the routes list, set "unsupported" to that city's English name and leave "plan" empty.
+- reply: 1-3 short friendly sentences in the customer's language explaining the plan. If the customer did not give exact dates, say that you picked sample dates they can change.
 - questions: up to 3 short questions in the customer's language about important missing information (dates, people, budget). Empty if nothing is missing.
 Output ONLY a JSON object, no other text:
-{"start":"","days":0,"transport":"","adults":0,"kids":0,"hotel":"","other":{"name":"","st":"","mnt":0},"plan":[[]],"reply":"","questions":[]}`;
+{"start":"","days":0,"transport":"","adults":0,"kids":0,"hotel":"","other":{"name":"","st":"","mnt":0},"plan":[[]],"reply":"","questions":[],"switch":"","unsupported":""}`;
 
 export default async function handler(req, res) {
   const key = process.env.ANTHROPIC_API_KEY;
@@ -46,6 +47,7 @@ export default async function handler(req, res) {
   const today = /^\d{4}-\d\d-\d\d$/.test(b.today || '') ? b.today : new Date().toISOString().slice(0, 10);
   const catalog = JSON.stringify(b.catalog || {});
   const city = String(b.city || 'Beijing').slice(0, 40), rules = String(b.rules || '').slice(0, 400);
+  const routes = JSON.stringify((Array.isArray(b.routes) ? b.routes : []).slice(0, 20).map(r => ({ key: String(r.key || '').slice(0, 20), name: String(r.name || '').slice(0, 40) })));
   if (text.length < 5) return res.status(400).json({ error: 'too short' });
   if (catalog.length > 30000) return res.status(400).json({ error: 'catalog too large' });
   if (!allowed(req)) return res.status(429).json({ error: 'daily limit' });
@@ -60,7 +62,7 @@ export default async function handler(req, res) {
         system: SYSTEM,
         messages: [{
           role: 'user',
-          content: `destination: ${city}\n${rules ? 'extra rules: ' + rules + '\n' : ''}today: ${today}\nsite language: ${lang}\ncatalog: ${catalog}\n\nCustomer's description:\n"""${text}"""`,
+          content: `current destination: ${city}\nroutes: ${routes}\n${rules ? 'extra rules: ' + rules + '\n' : ''}today: ${today}\nsite language: ${lang}\ncatalog: ${catalog}\n\nCustomer's description:\n"""${text}"""`,
         }],
       }),
     });
@@ -77,6 +79,8 @@ export default async function handler(req, res) {
       plan,
       reply: String(plan.reply || '').slice(0, 600),
       questions: (Array.isArray(plan.questions) ? plan.questions : []).slice(0, 3).map(q => String(q).slice(0, 200)),
+      switch: String(plan.switch || '').slice(0, 20),
+      unsupported: String(plan.unsupported || '').slice(0, 60),
     });
   } catch (e) {
     console.error(e);

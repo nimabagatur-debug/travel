@@ -9,8 +9,10 @@ const PHONE = /^\+?[\d\s-]{6,20}$/;
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   const b = req.body || {};
-  const pkg = b.pkg === 'support' ? 'support' : 'vip';
-  const email = clean(b.email, 120), phone = clean(b.phone, 20), tg = clean(b.tg, 60), extras = clean(b.extras, 400);
+  const extras = clean(b.extras, 400);
+  // Guide and car extras come only with the VIP + planner package.
+  const pkg = (b.pkg === 'support' || extras) ? 'support' : 'vip';
+  const email = clean(b.email, 120), phone = clean(b.phone, 20), tg = clean(b.tg, 60);
   if (!EMAIL.test(email)) return res.status(400).json({ error: 'bad email' });
   if ((pkg === 'support' || extras) && !PHONE.test(phone)) return res.status(400).json({ error: 'phone needed' });
 

@@ -37,7 +37,12 @@ export default async function handler(req, res) {
       emailed = r.ok;
     } catch (e) { console.error(e); }
   }
-  const todo = pkg === 'support' ? `\n\nTRIP PLANNER SUPPORT: call ${phone || '(no phone)'} and book their transport and hotel.` : '';
+  const route = clean(b.route, 20), mode = clean(b.mode, 20), days = clean(String(b.days || ''), 4), start = clean(b.start, 12), people = clean(b.people, 80), gift = clean(b.gift, 120);
+  const todo = pkg === 'support' ? `\n\nTRIP PLANNER TO-DO (${route || 'route?'}, ${start} · ${days} days · ${people}):
+1. Call ${phone || '(no phone)'} and confirm the details.
+2. Book flight${mode === 'bus' ? ' — n/a (overland)' : ''} and hotel.${mode === 'bus' ? '\n3. Buy train tickets: 276 UB → Zamiin-Uud and 275 back; Erlian onward tickets where possible.' : ''}
+${mode === 'bus' ? '4' : '3'}. Send all confirmations (flight, hotel, train) in ONE PDF with the VIP plan.
+${mode === 'bus' ? '5' : '4'}. eSIM gift: ${gift || 'choose a plan covering the trip'} — send it before the trip.` : '';
   const xtodo = extras ? `\n\nEXTRAS: call ${phone || '(no phone)'}, confirm the price and arrange: ${extras}` : '';
   await telegram(`Amaraya · PAID ✅ ${orderId} — ${PACKAGES[pkg].name}\nEmail: ${email}${phone ? `\nPhone: ${phone}` : ''}${tg ? `\nTelegram: ${tg}` : ''}\nEmail sent automatically: ${emailed ? 'yes' : 'NO — please send the plan below by email'}${todo}${xtodo}\n\n${plan.slice(0, 3000)}`);
   return res.status(200).json({ ok: true, emailed });
