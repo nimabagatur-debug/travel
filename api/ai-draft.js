@@ -22,14 +22,14 @@ Rules:
 - Only real, well-known places. No restaurants by name; give food ideas instead.
 - start: YYYY-MM-DD on or after "today"; if only a month is given, pick a date in that month; if none, about 30 days after today. sampleDates: true if the customer gave no exact dates.
 - days: whole trip including travel days, 2-14 (default 5). First and last day: travel from/to Ulaanbaatar (usually by plane, often with a connection), so few or no visits.
-- dayPlan: one entry per day; each with a short title and up to 6 items {time "HH:MM", name, note (one short sentence: what to do, how to get there)}.
+- dayPlan: one entry per day; each with a short title and up to 5 places {name, note (one short sentence: what it is or why go)}. No clock times — exact times and routes are part of our paid VIP plan.
 - gettingThere: 1-2 sentences on how people usually fly from Ulaanbaatar (direct or via which hub), without exact prices.
 - stay: 1 sentence on the best area to stay.
-- costs: rough totals for the whole group in Mongolian tugrik (MNT) for: flights, hotel, local transport, tickets, food. Round numbers. Say they are rough.
-- tips: up to 4 short practical tips (visa, money/payment, SIM, weather for the month).
+- No prices or costs anywhere.
+- tips: up to 4 short practical tips (visa, money/payment, SIM, weather for the month), without prices.
 - reply: 1-2 friendly sentences; mention this is an AI draft and, if sampleDates, that the dates are samples.
 Output ONLY one JSON object, no other text:
-{"city":"","country":"","start":"","days":0,"adults":0,"kids":0,"sampleDates":false,"intro":"","gettingThere":"","stay":"","dayPlan":[{"title":"","items":[{"time":"","name":"","note":""}]}],"costs":[{"label":"","mnt":0}],"tips":[""],"reply":""}`;
+{"city":"","country":"","start":"","days":0,"adults":0,"kids":0,"sampleDates":false,"intro":"","gettingThere":"","stay":"","dayPlan":[{"title":"","items":[{"name":"","note":""}]}],"tips":[""],"reply":""}`;
 
 const s = (v, n) => String(v ?? '').slice(0, n);
 
@@ -64,9 +64,8 @@ export default async function handler(req, res) {
       intro: s(j.intro, 600), gettingThere: s(j.gettingThere, 500), stay: s(j.stay, 300), reply: s(j.reply, 400),
       dayPlan: (Array.isArray(j.dayPlan) ? j.dayPlan : []).slice(0, 14).map(x => ({
         title: s(x.title, 80),
-        items: (Array.isArray(x.items) ? x.items : []).slice(0, 6).map(i => ({ time: s(i.time, 5), name: s(i.name, 90), note: s(i.note, 220) })),
+        items: (Array.isArray(x.items) ? x.items : []).slice(0, 5).map(i => ({ name: s(i.name, 90), note: s(i.note, 220) })),
       })),
-      costs: (Array.isArray(j.costs) ? j.costs : []).slice(0, 8).map(c => ({ label: s(c.label, 40), mnt: Math.max(0, Math.round(+c.mnt || 0)) })),
       tips: (Array.isArray(j.tips) ? j.tips : []).slice(0, 4).map(t => s(t, 220)),
     };
     return res.status(200).json({ draft });

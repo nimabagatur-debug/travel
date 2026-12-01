@@ -11,13 +11,14 @@ export default async function handler(req, res) {
   const b = req.body || {};
   const extras = clean(b.extras, 400);
   // Guide and car extras come only with the VIP + planner package.
-  const pkg = (b.pkg === 'support' || extras) ? 'support' : 'vip';
+  const pkg = (b.pkg === 'support' || extras || b.custom) ? 'support' : 'vip';
   const email = clean(b.email, 120), phone = clean(b.phone, 20), tg = clean(b.tg, 60);
   if (!EMAIL.test(email)) return res.status(400).json({ error: 'bad email' });
   if ((pkg === 'support' || extras) && !PHONE.test(phone)) return res.status(400).json({ error: 'phone needed' });
 
   const days = Math.max(1, Math.min(21, parseInt(b.days, 10) || 1));
-  const hotel = clean(b.tier, 60), route = clean(b.route, 20) || 'beijing', mode = clean(b.mode, 20);
+  const custom = b.custom && typeof b.custom === 'object' ? clean(b.custom.city, 60) : '';
+  const hotel = custom ? '(planner will choose)' : clean(b.tier, 60), route = custom ? `${custom} (CUSTOM CITY)` : (clean(b.route, 20) || 'beijing'), mode = custom ? 'flight' : clean(b.mode, 20);
   const { amount, name } = PACKAGES[pkg];
   const orderId = 'AM-' + Date.now().toString(36).toUpperCase().slice(-6) + Math.random().toString(36).slice(2, 5).toUpperCase();
   const site = (process.env.SITE_URL || '').replace(/\/$/, '');
