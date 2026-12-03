@@ -8,10 +8,11 @@ const escHtml = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   const b = req.body || {};
-  const pkg = b.pkg === 'support' ? 'support' : 'vip', phone = clean(b.phone, 20);
+  const pkg = ['support', 'pack3', 'pack5'].includes(b.pkg) ? b.pkg : 'vip', phone = clean(b.phone, 20);
+  const packRoutes = /^pack/.test(pkg) && Array.isArray(b.routes) ? b.routes.slice(0, 5).map(r => clean(r, 120)) : [];
   const extras = clean(b.extras, 400);
   const email = clean(b.email, 120), tg = clean(b.tg, 60), orderId = clean(b.orderId, 40), invoiceId = clean(b.invoiceId, 80);
-  const plan = String(b.plan ?? '').slice(0, 12000);
+  const plan = String(b.plan ?? '').slice(0, /^pack/.test(pkg) ? 60000 : 12000);
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !/^[\w-]{6,80}$/.test(invoiceId)) return res.status(400).json({ error: 'bad request' });
 
   // Only deliver for invoices that QPay says are paid.
@@ -64,6 +65,6 @@ export default async function handler(req, res) {
 ${mode === 'bus' ? '4' : '3'}. Send all confirmations (flight, hotel, train) in ONE PDF with the VIP plan.
 ${mode === 'bus' ? '5' : '4'}. eSIM gift (1 day): ${gift || 'choose a 1-day plan'} — send it before the trip.` : '';
   const xtodo = extras ? `\n\nEXTRAS: call ${phone || '(no phone)'}, confirm the price and arrange: ${extras}` : '';
-  await telegram(`Amaraya · PAID ✅ ${orderId} — ${PACKAGES[pkg].name}\nEmail: ${email}${phone ? `\nPhone: ${phone}` : ''}${tg ? `\nTelegram: ${tg}` : ''}\nEmail sent automatically: ${emailed ? 'yes' : 'NO — please send the plan below by email'}${todo}${xtodo}\n\n${plan.slice(0, 3000)}`);
+  await telegram(`Amaraya · PAID ✅ ${orderId} — ${PACKAGES[pkg].name}\nEmail: ${email}${phone ? `\nPhone: ${phone}` : ''}${tg ? `\nTelegram: ${tg}` : ''}\nEmail sent automatically: ${emailed ? 'yes' : 'NO — please send the plan below by email'}${packRoutes.length ? `\nROUTE PACK (${packRoutes.length}):\n${packRoutes.map((r, i) => `${i + 1}. ${r}`).join('\n')}` : ''}${todo}${xtodo}\n\n${plan.slice(0, 3000)}`);
   return res.status(200).json({ ok: true, emailed });
 }

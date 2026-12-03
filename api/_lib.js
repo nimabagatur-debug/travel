@@ -13,7 +13,10 @@
 // The two packages. The server decides the price, never the page.
 export const PACKAGES = {
   vip: { amount: 30000, name: 'VIP plan' },
-  support: { amount: 80000, name: 'VIP plan + trip planner support' },
+  support: { amount: 90000, name: 'VIP plan + trip planner support' },
+  aivip: { amount: 30000, name: 'AI VIP plan' },
+  pack3: { amount: 75000, name: 'VIP route pack (3 cities)' },
+  pack5: { amount: 100000, name: 'VIP route pack (5 cities)' },
 };
 export const fmt = n => n.toLocaleString('en-US') + '₮';
 export const clean = (v, max = 120) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
